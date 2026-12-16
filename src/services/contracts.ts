@@ -43,6 +43,7 @@ export interface Outfit {
   name: string
   description: string
   image: string
+  additionalImages?: string[]
   tags: string[]
   shopId: string
 }

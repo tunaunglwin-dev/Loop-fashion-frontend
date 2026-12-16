@@ -65,4 +65,5 @@ export const sampleOutfits: Outfit[] = [
   { id: 'green', name: 'Colour for a café day', description: 'Layer a light knit over a striped shirt and pick up the colour in your shoes.', image: green, tags: ['vintage', 'y2k'], shopId: 'street' },
   { id: 'pink', name: 'Soft tailoring', description: 'Pair a pastel blazer with a contrasting knit and keep the rest of the outfit simple.', image: pink, tags: ['workwear', 'smart casual'], shopId: 'studio' },
   { id: 'neutral', name: 'Everyday neutrals', description: 'Balance a cropped jacket with straight trousers in a darker shade.', image: neutral, tags: ['classic', 'smart casual'], shopId: 'studio' },
+  { id: 'plaid-and-denim', name: 'Plaid and denim', description: 'Pair a fitted plaid top with relaxed denim.', image: plaidLook, additionalImages: [plaidTop], tags: ['casual', 'classic'], shopId: 'rosy-glow' },
 ]
