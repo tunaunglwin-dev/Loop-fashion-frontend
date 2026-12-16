@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import FeedStory from '../features/catalog/FeedStory.vue'
 import { useCollection } from '../features/catalog/useCollection'
@@ -11,6 +11,16 @@ const query = ref('')
 const featuredRegion = ref<HTMLElement>()
 const matchId = ref<string>()
 const matchesExpanded = ref(true)
+const viewingMatches = ref(false)
+const phoneLayout = window.matchMedia('(max-width: 42rem)')
+const onPhone = ref(phoneLayout.matches)
+function syncLayout() {
+  onPhone.value = phoneLayout.matches
+  viewingMatches.value = false
+}
+onMounted(() => phoneLayout.addEventListener('change', syncLayout))
+onUnmounted(() => phoneLayout.removeEventListener('change', syncLayout))
+const matchesVisible = computed(() => matchesExpanded.value && (!onPhone.value || viewingMatches.value))
 const matchTrigger = ref<HTMLButtonElement>()
 const matchesTitle = ref<HTMLElement>()
 const { items: outfits, busy, error, reload } = useCollection(() => services.listOutfits())
@@ -41,13 +51,17 @@ function filterStyle(tag: string) {
   featuredRegion.value?.scrollIntoView({ block: 'nearest' })
 }
 
-watch([query, () => route.query.look], () => { matchId.value = undefined })
+watch([query, () => route.query.look], () => {
+  matchId.value = undefined
+  viewingMatches.value = false
+})
 
 async function showMatches(outfit: Outfit, trigger: HTMLButtonElement) {
-  const alreadyOpen = matchesExpanded.value && activeMatch.value?.id === outfit.id
+  const alreadyOpen = matchesVisible.value && activeMatch.value?.id === outfit.id
   matchId.value = outfit.id
   matchTrigger.value = trigger
   matchesExpanded.value = !alreadyOpen
+  viewingMatches.value = onPhone.value && !alreadyOpen
   if (!matchesExpanded.value) return
   await nextTick()
   matchesTitle.value?.focus({ preventScroll: true })
@@ -57,12 +71,13 @@ async function showMatches(outfit: Outfit, trigger: HTMLButtonElement) {
 function closeMatches() {
   if (!matchesExpanded.value) return
   matchesExpanded.value = false
-  matchTrigger.value?.focus()
+  viewingMatches.value = false
+  void nextTick(() => matchTrigger.value?.focus())
 }
 </script>
 
 <template>
-  <section class="home-feed page-width" :class="{ 'home-feed--matches': featured }" aria-labelledby="feed-title">
+  <section class="home-feed page-width" :class="{ 'home-feed--matches': featured, 'home-feed--viewing-matches': viewingMatches }" aria-labelledby="feed-title">
     <h1 id="feed-title" class="sr-only">Explore outfits</h1>
     <div class="home-search">
       <label class="catalog-search">
@@ -76,19 +91,17 @@ function closeMatches() {
         {{ error }} <button type="button" class="text-link" @click="reload">Try again</button>
       </p>
       <p v-else-if="!featured" class="feed-notice" role="status">No outfits match your search.</p>
-      <div v-else class="reel-sequence">
-        <FeedStory
-          v-for="(outfit, index) in stories" :key="outfit.id" :outfit="outfit" :primary="index === 0"
-          :matches-open="matchesExpanded && activeMatch?.id === outfit.id"
-          @filter="filterStyle" @matches="showMatches(outfit, $event)"
-        />
-      </div>
+      <FeedStory v-else :key="featured.id" :outfit="featured" primary
+        :matches-open="matchesVisible && activeMatch?.id === featured.id"
+        @filter="filterStyle" @matches="showMatches(featured, $event)"
+      />
     </div>
 
     <section v-if="featured" id="outfit-matches" class="feed-matches" aria-labelledby="matches-title" @keydown.esc="closeMatches">
       <div class="feed-matches-heading">
+        <button class="feed-matches-back" type="button" aria-label="Back to outfits" @click="closeMatches">←</button>
         <h2 id="matches-title" ref="matchesTitle" tabindex="-1">Match Outfits</h2>
-        <button type="button" :aria-expanded="matchesExpanded" aria-controls="match-photos"
+        <button class="feed-matches-fold" type="button" :aria-expanded="matchesExpanded" aria-controls="match-photos"
           :aria-label="matchesExpanded ? 'Fold matching outfits' : 'Expand matching outfits'"
           @click="matchesExpanded = !matchesExpanded">{{ matchesExpanded ? '−' : '+' }}</button>
       </div>
@@ -104,5 +117,11 @@ function closeMatches() {
       </div>
     </section>
 
+    <div v-if="stories.length > 1" class="reel-sequence">
+      <FeedStory v-for="outfit in stories.slice(1)" :key="outfit.id" :outfit="outfit"
+        :matches-open="matchesVisible && activeMatch?.id === outfit.id"
+        @filter="filterStyle" @matches="showMatches(outfit, $event)"
+      />
+    </div>
   </section>
 </template>
