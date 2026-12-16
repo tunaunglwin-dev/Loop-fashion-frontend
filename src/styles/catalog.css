@@ -82,7 +82,11 @@
     radial-gradient(ellipse at 95% 18rem, #d8dfec85, transparent 28rem);
 }
 .home-feed .catalog-search input { background: #555d6bd9; }
-.home-feed .feed-story-content { background: #141820b8; border-top: 1px solid #ffffff30; }
+.home-feed .feed-story-content {
+  background: linear-gradient(180deg, #171b222b, #171b2245);
+  border-top: 1px solid #ffffff30;
+  text-shadow: 0 1px 4px #000c;
+}
 .home-feed .reel-control { background: #f3f5f9c9; border: 1px solid #ffffff80; }
 .home-feed .reel-control:is(:hover, [aria-expanded="true"]) { background: #f8f9fdf5; }
 .home-feed .feed-matches { background: #f8f9fce8; border: 1px solid #ffffffb0; }
@@ -105,9 +109,13 @@
 .home-feed .feed-gallery img { border-radius: .55rem; }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .home-feed :is(.reel-control, .feed-story-content, .feed-matches, .feed-matches-heading) {
+  .home-feed :is(.reel-control, .feed-matches, .feed-matches-heading) {
     -webkit-backdrop-filter: blur(12px) saturate(115%);
     backdrop-filter: blur(12px) saturate(115%);
+  }
+  .home-feed .feed-story-content {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
   }
   .home-feed .feed-matches { background: #f8f9fcc0; }
   .home-feed .feed-matches-heading { background: #f4f6fbbe; }
