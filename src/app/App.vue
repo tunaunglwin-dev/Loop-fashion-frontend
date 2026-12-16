@@ -8,6 +8,17 @@ import { useDemoSession } from '../services/demoSession'
 const route = useRoute()
 const { session } = useDemoSession()
 const content = ref<HTMLElement>()
+
+watch(() => route.fullPath.split('#', 1)[0], (_page, _previous, onCleanup) => {
+  if (!content.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const fade = content.value.animate(
+    [{ opacity: 0.76 }, { opacity: 1 }],
+    { duration: 180, easing: 'ease-out' },
+  )
+  onCleanup(() => fade.cancel())
+}, { flush: 'post' })
+
 watch(() => route.path, async () => {
   document.title = `${String(route.meta.title ?? 'Loop Fashion')} | Loop`
   await nextTick()

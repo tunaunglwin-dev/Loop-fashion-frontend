@@ -21,21 +21,31 @@ function submit() {
 </script>
 
 <template>
-  <section class="content-shell content-shell--narrow">
+  <section class="content-shell contact-page">
     <div class="page-intro">
       <h1>Contact Loop</h1>
       <p>Send a question about outfits, local shops, or working with Loop.</p>
     </div>
-    <form class="surface content-form" @submit.prevent="submit">
-      <p class="form-note">Demo form. Use sample details to try a submission.</p>
-      <div class="content-form-fields">
-        <FormField v-model="message.name" label="Name" autocomplete="name" maxlength="80" required />
-        <FormField v-model="message.email" label="Email" type="email" autocomplete="email" maxlength="254" required />
-      </div>
-      <FormField v-model="message.message" label="Message" multiline rows="3" maxlength="2000" required />
-      <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-      <p v-if="notice" role="status">{{ notice }}</p>
-      <button class="button align-end" :disabled="busy">Submit message</button>
-    </form>
+    <div class="contact-layout">
+      <form class="surface content-form contact-form" @submit.prevent="submit">
+        <h2>Send a message</h2>
+        <div class="content-form-fields">
+          <FormField v-model="message.name" label="Name" autocomplete="name" maxlength="80" required />
+          <FormField v-model="message.email" label="Email" type="email" autocomplete="email" maxlength="254" required />
+        </div>
+        <FormField v-model="message.message" label="Message" multiline rows="5" maxlength="2000" required />
+        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+        <p v-if="notice" class="contact-notice" role="status">{{ notice }}</p>
+        <div class="contact-actions">
+          <p class="form-note">Demo form. Use sample details.</p>
+          <button class="button" :disabled="busy">{{ busy ? 'Submitting…' : 'Submit message' }}</button>
+        </div>
+      </form>
+      <aside class="contact-links" aria-labelledby="contact-browse">
+        <h2 id="contact-browse">Looking for a shop?</h2>
+        <p class="form-note">Open a shop page to find its contact details, where available.</p>
+        <RouterLink class="button button-outline form-action-link" :to="{ name: 'shop' }">Browse shops <span aria-hidden="true">→</span></RouterLink>
+      </aside>
+    </div>
   </section>
 </template>

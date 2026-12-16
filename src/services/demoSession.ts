@@ -1,11 +1,13 @@
 import { readonly, reactive } from 'vue'
-import type { BodyMetrics, Member, VerificationChallenge } from './contracts'
+import type { BodyMetrics, FitCheckInput, Member, VerificationChallenge } from './contracts'
 
+const emptyFitCheck: FitCheckInput = { occasion: '', style: '', photo: null }
 const state = reactive({
   member: null as Member | null,
   challenge: null as VerificationChallenge | null,
   interests: [] as string[],
   bodyMetrics: {} as BodyMetrics,
+  fitCheckDraft: { ...emptyFitCheck },
 })
 let localAvatarUrl = ''
 
@@ -32,11 +34,15 @@ export function useDemoSession() {
     setBodyMetrics(metrics: BodyMetrics) {
       state.bodyMetrics = { ...metrics }
     },
+    setFitCheckDraft(draft: FitCheckInput) {
+      state.fitCheckDraft = { ...draft }
+    },
     signOut() {
       clearLocalAvatar()
       state.member = null
       state.interests = []
       state.bodyMetrics = {}
+      state.fitCheckDraft = { ...emptyFitCheck }
       state.challenge = null
     },
   }

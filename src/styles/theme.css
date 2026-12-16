@@ -200,7 +200,6 @@ main:focus { outline: none; }
 .content-form { padding: clamp(.9rem, 2vw, 1.25rem); }
 .content-form { display: grid; gap: .75rem; }
 .content-form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.fit-form { max-width: 44rem; }
 .content-form .button, .content-form .form-field { font-size: 1rem; }
 .content-shell .photo-preview { width: clamp(4.25rem, 8vw, 5.25rem); }
 .check-option { display: flex; align-items: center; gap: .45rem; }
@@ -213,7 +212,6 @@ main:focus { outline: none; }
 .catalog-card p { color: var(--color-muted); }
 .catalog-card a { width: fit-content; text-decoration: underline; text-underline-offset: .15em; }
 .tag-list { display: flex; flex-wrap: wrap; gap: .35rem .7rem; font-size: .84rem; color: var(--color-muted); }
-.fit-metrics-link { display: inline-flex; align-items: center; min-height: var(--control-height); }
 .fit-results { margin-top: 2rem; }
 .fit-results > p { margin-block: .45rem .8rem; }
 
