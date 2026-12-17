@@ -17,6 +17,11 @@ const router = useRouter()
 const route = useRoute()
 const { beginVerification, setMember } = useDemoSession()
 
+function destinationAfterSignIn() {
+  const next = route.query.next
+  if (next === 'fit-check') return { name: next }
+}
+
 watch(() => props.registration, () => {
   password.value = ''
   error.value = ''
@@ -33,8 +38,9 @@ function submit() {
     } else {
       const member = await services.signIn(credentials)
       setMember(member)
-      if (route.query.next === 'fit-check') {
-        await router.replace({ name: 'fit-check' })
+      const destination = destinationAfterSignIn()
+      if (destination) {
+        await router.replace(destination)
       } else {
         await router.push(member.ownedShopId ? { name: 'shop', query: { shop: member.ownedShopId } } : '/explore')
       }
@@ -47,8 +53,7 @@ function googleDemo() {
     const isRegistration = props.registration
     setMember(await services.continueWithGoogle())
     if (isRegistration) await router.push({ name: 'profile' })
-    else if (route.query.next === 'fit-check') await router.replace({ name: 'fit-check' })
-    else await router.push('/explore')
+    else await router.replace(destinationAfterSignIn() ?? '/explore')
   })
 }
 </script>

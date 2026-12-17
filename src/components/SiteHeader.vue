@@ -29,6 +29,7 @@ const accountLinks = computed<MenuLink[]>(() => [
   session.member?.ownedShopId
     ? { label: 'My storefront', to: { name: 'shop', query: { shop: session.member.ownedShopId } } }
     : { label: 'Profile setup', to: { name: 'profile' } },
+  ...(!session.member?.ownedShopId ? [{ label: 'Create page', to: { name: 'register-shop' } }] : []),
   { label: 'Favourite hashtags', to: { name: 'interests' } },
   { label: 'Body metrics', to: { name: 'body-metrics' } },
 ])

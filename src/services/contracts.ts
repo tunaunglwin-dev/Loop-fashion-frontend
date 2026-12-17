@@ -68,6 +68,18 @@ export interface StorefrontDetails {
   address?: string
   email?: string
   phone?: string
+  viberContact?: string
+  socialUrl?: string
+}
+
+export interface ShopRegistration {
+  pageName: string
+  pageImage: File | null
+  viberContact: string
+  socialUrl: string
+  hotlineNumber: string
+  email: string
+  address: string
 }
 
 export interface StorePiece {
@@ -79,6 +91,12 @@ export interface StorePiece {
   priceMmk?: number
   isNew?: boolean
   outfitId?: string
+}
+
+export interface ProductPost {
+  name: string
+  photo: File
+  priceMmk?: number
 }
 
 export interface Storefront {
@@ -118,6 +136,8 @@ export interface LoopServices {
   listShops(): Promise<Shop[]>
   listShopMatches(outfitId: string): Promise<ShopMatch[]>
   getStorefront(shopId: string): Promise<Storefront | null>
+  registerShop(input: ShopRegistration): Promise<Storefront>
+  addStorePiece(shopId: string, input: ProductPost): Promise<Storefront>
   updateStorefront(shopId: string, input: StorefrontDetails): Promise<Storefront>
   submitContact(input: ContactInput): Promise<{ demo: boolean }>
   checkFit(input: FitCheckInput): Promise<{ note: string; outfits: Outfit[] }>

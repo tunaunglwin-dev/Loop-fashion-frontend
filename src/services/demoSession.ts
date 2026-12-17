@@ -31,6 +31,9 @@ export function useDemoSession() {
     setInterests(tags: string[]) {
       state.interests = [...tags]
     },
+    setOwnedShop(shopId: string) {
+      if (state.member) state.member.ownedShopId = shopId
+    },
     setBodyMetrics(metrics: BodyMetrics) {
       state.bodyMetrics = { ...metrics }
     },

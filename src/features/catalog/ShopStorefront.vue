@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import FormField from '../../components/FormField.vue'
+import PhotoPicker from '../../components/PhotoPicker.vue'
 import { useSubmission } from '../forms/useSubmission'
 import { services } from '../../services'
 import { useDemoSession } from '../../services/demoSession'
@@ -14,6 +15,11 @@ const loadError = ref('')
 const newOnly = ref(false)
 const pieceDialog = ref<HTMLDialogElement>()
 const editDialog = ref<HTMLDialogElement>()
+const productDialog = ref<HTMLDialogElement>()
+const productName = ref('')
+const productPrice = ref('')
+const productPhoto = shallowRef<File | null>(null)
+const { busy: posting, error: postError, run: post } = useSubmission()
 const piecesHeading = ref<HTMLElement>()
 const selected = shallowRef<StorePiece>()
 const description = ref('')
@@ -80,6 +86,31 @@ function showAll() {
   piecesHeading.value?.focus()
   piecesHeading.value?.scrollIntoView({ block: 'start' })
 }
+
+function showProductForm() {
+  if (!canEdit.value) return
+  productName.value = ''
+  productPrice.value = ''
+  productPhoto.value = null
+  postError.value = ''
+  productDialog.value?.showModal()
+}
+
+function addProduct() {
+  return post(async () => {
+    const photo = productPhoto.value
+    if (!photo) throw new Error('Upload a product photo.')
+    store.value = await services.addStorePiece(props.shopId, {
+      name: productName.value,
+      photo,
+      priceMmk: productPrice.value === '' ? undefined : Number(productPrice.value),
+    })
+    newOnly.value = false
+    productDialog.value?.close()
+    productPhoto.value = null
+    notice.value = 'Product added to your demo storefront.'
+  })
+}
 </script>
 
 <template>
@@ -99,15 +130,17 @@ function showAll() {
           <h1>{{ store.shop.name }}</h1>
           <p v-if="store.handle || store.category" class="store-meta">{{ [store.handle, store.category].filter(Boolean).join(' · ') }}</p>
           <p>{{ store.details.description }}</p>
-          <dl v-if="store.details.address || store.details.email || store.details.phone" class="store-contacts">
+          <dl v-if="store.details.address || store.details.email || store.details.phone || store.details.viberContact || store.details.socialUrl" class="store-contacts">
             <div v-if="store.details.address">
               <dt>Visit the studio</dt>
               <dd>{{ store.details.address }}</dd>
             </div>
-            <div v-if="store.details.email || store.details.phone">
+            <div v-if="store.details.email || store.details.phone || store.details.viberContact || store.details.socialUrl">
               <dt>Get in touch</dt>
               <dd v-if="store.details.email">{{ store.details.email }}</dd>
               <dd v-if="store.details.phone">{{ store.details.phone }}</dd>
+              <dd v-if="store.details.viberContact">Viber {{ store.details.viberContact }}</dd>
+              <dd v-if="store.details.socialUrl"><a class="text-link" :href="store.details.socialUrl">Social page</a></dd>
             </div>
           </dl>
           <p v-if="store.stats" class="store-meta">
@@ -128,6 +161,7 @@ function showAll() {
             <button type="button" class="button button-outline compact-button" :aria-pressed="!newOnly" @click="newOnly = false">All pieces</button>
             <button type="button" class="button button-outline compact-button" :aria-pressed="newOnly" @click="newOnly = true">New in</button>
           </div>
+          <button v-if="canEdit" class="button compact-button store-add-product" type="button" @click="showProductForm">Add product</button>
         </div>
         <p v-if="!pieces.length" role="status">{{ newOnly ? 'No new pieces are listed.' : 'No pieces are listed yet.' }}</p>
         <div v-else class="matched-shop-grid">
@@ -172,6 +206,21 @@ function showAll() {
           <div class="store-dialog-actions">
             <button type="button" class="button button-outline compact-button" :disabled="busy" @click="editDialog?.close()">Cancel</button>
             <button class="button compact-button" :disabled="busy">Save</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog v-if="canEdit" ref="productDialog" class="store-dialog store-product-dialog"
+        aria-labelledby="product-dialog-title" @cancel.prevent="!posting && productDialog?.close()">
+        <form @submit.prevent="addProduct">
+          <h2 id="product-dialog-title">Add a product</h2>
+          <FormField v-model="productName" label="Product name" maxlength="120" required />
+          <FormField v-model="productPrice" label="Price in MMK (optional)" inputmode="numeric" pattern="[0-9]+" />
+          <PhotoPicker v-model="productPhoto" variant="outfit" label="Upload product photo" placeholder="Product photo" />
+          <p class="form-note">Products are saved for this demo session.</p>
+          <p v-if="postError" class="form-error" role="alert">{{ postError }}</p>
+          <div class="store-dialog-actions">
+            <button type="button" class="button button-outline compact-button" :disabled="posting" @click="productDialog?.close()">Cancel</button>
+            <button class="button compact-button" :disabled="posting">{{ posting ? 'Adding…' : 'Add product' }}</button>
           </div>
         </form>
       </dialog>

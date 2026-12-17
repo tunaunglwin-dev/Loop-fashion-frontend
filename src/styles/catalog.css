@@ -181,6 +181,13 @@
 .store-dialog .form-field { font-size: 1rem; }
 .store-dialog .form-field :is(input, textarea) { min-height: 2.75rem; }
 .store-dialog-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .7rem; }
+.store-product-dialog { width: min(calc(100% - 1.5rem), 28rem); max-height: calc(100dvh - 1.5rem); padding: clamp(.9rem, 4vw, 1.35rem); }
+.store-product-dialog .photo-preview { width: 5rem; border-radius: .65rem; border-style: dashed; }
+
+@media (max-width: 42rem) {
+  .store-add-product { width: 100%; }
+  .store-product-dialog .store-dialog-actions > .button { flex: 1; }
+}
 
 @media (max-width: 48rem) {
   .matched-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
