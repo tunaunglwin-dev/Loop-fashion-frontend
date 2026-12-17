@@ -19,6 +19,10 @@ const filtered = computed(() => items.value.filter(({ shop, material, color }) =
 <template>
   <section class="shop-listing page-width" aria-labelledby="shops-title">
     <h1 id="shops-title" class="sr-only">{{ outfitId ? 'Shops for the selected outfit' : 'Shop local' }}</h1>
+    <RouterLink v-if="outfitId" class="button button-outline store-navigation storefront-back"
+      :to="{ path: '/explore', query: { look: outfitId } }">
+      <span aria-hidden="true">←</span> Back to selected outfit
+    </RouterLink>
     <label class="catalog-search">
       <span class="sr-only">{{ outfitId ? 'Search matching shops' : 'Search shops' }}</span>
       <input v-model="query" type="search" placeholder="Search" />
@@ -27,7 +31,7 @@ const filtered = computed(() => items.value.filter(({ shop, material, color }) =
     <p v-else-if="error" role="alert">{{ error }} <button class="text-link" type="button" @click="reload">Try again</button></p>
     <div v-else-if="!items.length">
       <p role="status">{{ outfitId ? 'No shops are listed for this outfit.' : 'No shops are listed yet.' }}</p>
-      <RouterLink v-if="outfitId" class="text-link" to="/explore">Browse outfits</RouterLink>
+      <RouterLink v-if="outfitId" class="text-link" :to="{ name: 'shop' }">Browse all shops</RouterLink>
     </div>
     <p v-else-if="!filtered.length" role="status">No shops match your search.</p>
     <div v-else class="matched-shop-grid shop-listing-grid">
