@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import { useDemoSession } from '../services/demoSession'
 import demoAvatar from '../assets/demo-avatar.jpg'
+import { services } from '../services'
 
 defineProps<{ account: boolean }>()
 const { session, signOut } = useDemoSession()
@@ -26,9 +27,8 @@ const mainLinks = computed<MenuLink[]>(() => [
   { to: '/contact', label: 'Contact' },
 ])
 const accountLinks = computed<MenuLink[]>(() => [
-  session.member?.ownedShopId
-    ? { label: 'My storefront', to: { name: 'shop', query: { shop: session.member.ownedShopId } } }
-    : { label: 'Profile setup', to: { name: 'profile' } },
+  { label: 'Profile setup', to: { name: 'profile' } },
+  ...(session.member?.ownedShopId ? [{ label: 'My storefront', to: { name: 'shop', query: { shop: session.member.ownedShopId } } }] : []),
   ...(!session.member?.ownedShopId ? [{ label: 'Create page', to: { name: 'register-shop' } }] : []),
   { label: 'Favourite hashtags', to: { name: 'interests' } },
   { label: 'Body metrics', to: { name: 'body-metrics' } },
@@ -57,10 +57,21 @@ function closeOnDesktop(event: MediaQueryListEvent) {
 onMounted(() => mobileViewport.addEventListener('change', closeOnDesktop))
 onBeforeUnmount(() => mobileViewport.removeEventListener('change', closeOnDesktop))
 
-function leaveAccount() {
+const signingOut = ref(false)
+
+async function leaveAccount() {
+  if (signingOut.value) return
+  signingOut.value = true
   closeDrawer()
-  signOut()
-  if (route.meta.requiresMember) void router.replace('/explore')
+  try {
+    await services.signOut()
+  } catch (error) {
+    console.warn('Could not revoke the server session.', error)
+  } finally {
+    signOut()
+    signingOut.value = false
+    if (route.meta.requiresMember) await router.replace('/explore')
+  }
 }
 </script>
 

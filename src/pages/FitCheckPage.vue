@@ -6,6 +6,7 @@ import { useCollection } from '../features/catalog/useCollection'
 import { services } from '../services'
 import type { FitCheckInput, LoopServices, ShopMatch } from '../services/contracts'
 import { useDemoSession } from '../services/demoSession'
+import { apiEnabled } from '../services/apiConfig'
 
 const { session, setFitCheckDraft } = useDemoSession()
 const form = reactive<FitCheckInput>({ ...session.fitCheckDraft })
@@ -115,7 +116,7 @@ function submit() {
         <div class="fit-result-grid">
           <RouterLink v-for="outfit in visibleOutfits" :key="outfit.id" class="fit-look"
             :to="{ path: '/explore', query: { look: outfit.id } }">
-            <img :src="outfit.image" alt="" width="300" height="400" />
+            <img v-if="outfit.image" :src="outfit.image" alt="" width="300" height="400" />
             <span>{{ outfit.name }}</span>
           </RouterLink>
         </div>
@@ -135,7 +136,7 @@ function submit() {
           </div>
         </article>
       </div>
-      <p v-else role="status">No matching shops found.</p>
+      <p v-else role="status">{{ apiEnabled ? 'Outfit-to-shop matching is not available on the current API.' : 'No matching shops found.' }}</p>
     </section>
     </div>
   </section>

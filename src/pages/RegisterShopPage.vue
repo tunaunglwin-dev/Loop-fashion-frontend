@@ -8,6 +8,8 @@ import type { ShopRegistration } from '../services/contracts'
 import { useDemoSession } from '../services/demoSession'
 import { services } from '../services'
 import { useSubmission } from '../features/forms/useSubmission'
+import { apiEnabled } from '../services/apiConfig'
+import { canManageShop } from '../services/contentApi'
 
 const { session } = useDemoSession()
 const router = useRouter()
@@ -46,11 +48,12 @@ function revealInvalidContact(event: Event) {
       <p v-if="session.member" class="form-note">Page owner: {{ session.member.displayName }}</p>
       <FormField v-model="form.pageName" label="Shop page name" name="pageName" autocomplete="organization"
         maxlength="120" pattern=".*\S.*" required />
-      <section class="shop-registration-photo" aria-labelledby="shop-image-label">
+      <section v-if="!apiEnabled" class="shop-registration-photo" aria-labelledby="shop-image-label">
         <h2 id="shop-image-label">Page image <span class="form-note">(optional)</span></h2>
         <PhotoPicker v-model="form.pageImage" variant="outfit" label="Upload page image" placeholder="No image" />
         <p class="form-note">JPG, PNG or WebP up to 8 MB.</p>
       </section>
+      <p v-else class="form-note">Page picture upload will be available when the shop image endpoint is ready.</p>
       <details class="shop-registration-contacts">
         <summary>Contact details <span class="form-note">(optional)</span></summary>
         <div class="profile-fields">
@@ -64,9 +67,10 @@ function revealInvalidContact(event: Event) {
             autocomplete="street-address" multiline rows="2" />
         </div>
       </details>
-      <p class="form-note">Demo shop pages are available until you reload the tab.</p>
+      <p v-if="!apiEnabled" class="form-note">Demo shop pages are available until you reload the tab.</p>
+      <p v-else-if="!canManageShop(session.member)" class="form-note">The current server requires shop-owner access to create a page.</p>
       <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-      <button class="button align-end" type="submit" :disabled="busy">
+      <button class="button align-end" type="submit" :disabled="busy || (apiEnabled && !canManageShop(session.member))">
         {{ busy ? 'Creating shop page…' : 'Create shop page' }}
       </button>
     </form>

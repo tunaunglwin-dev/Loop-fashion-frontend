@@ -7,6 +7,7 @@ import { useSubmission } from '../features/forms/useSubmission'
 import { services } from '../services'
 import { useDemoSession } from '../services/demoSession'
 import googleMark from '../assets/google-mark.png'
+import { apiEnabled } from '../services/apiConfig'
 
 const props = defineProps<{ registration: boolean }>()
 const username = ref('')
@@ -61,16 +62,16 @@ function googleDemo() {
 <template>
   <AccountPanel :title="registration ? 'Create Account' : 'Login Account'">
     <form class="account-fields credentials-form" :class="{ 'credentials-form--sign-in': !registration }" @submit.prevent="submit">
-      <FormField v-if="registration" v-model="username" label="username" name="username" autocomplete="username" maxlength="40" required />
+      <FormField v-if="registration" v-model="username" label="username" name="username" autocomplete="username" minlength="3" maxlength="50" required />
       <FormField v-model="email" label="email" name="email" type="email" autocomplete="email" maxlength="254" required />
-      <FormField v-model="password" label="password" name="password" type="password" :autocomplete="registration ? 'new-password' : 'current-password'" :minlength="registration ? 8 : undefined" maxlength="128" required />
+      <FormField v-model="password" label="password" name="password" type="password" :autocomplete="registration ? 'new-password' : 'current-password'" :minlength="registration ? 8 : undefined" :maxlength="registration && apiEnabled ? 72 : 128" required />
       <p v-if="error" class="form-error" role="alert">{{ error }}</p>
       <button class="button w-full credentials-submit" type="submit" :disabled="busy">{{ registration ? 'Sign Up' : 'Sign in' }}</button>
       <div class="form-divider"><span>OR</span></div>
       <button class="button button-outline google-button w-full" type="button" :disabled="busy" aria-describedby="google-demo" @click="googleDemo">
         <img :src="googleMark" width="28" height="28" alt="" /> continue with Google
       </button>
-      <span id="google-demo" class="sr-only">Opens a demo session. Google account access will be available after API integration.</span>
+      <span id="google-demo" :class="apiEnabled ? 'form-note' : 'sr-only'">{{ apiEnabled ? 'Google sign-in is coming soon.' : 'Opens a demo session. Google account access will be available after API integration.' }}</span>
       <p class="account-switch">
         {{ registration ? 'Already have an account?' : 'New to Loop?' }}
         <RouterLink :to="registration ? '/sign-in' : '/sign-up'">{{ registration ? 'Sign in' : 'Sign up' }}</RouterLink>

@@ -69,12 +69,17 @@ export const demoServices: LoopServices = {
     }
     return { displayName: email.split('@')[0] || 'Loop member' }
   },
+  async signOut() {
+    pendingChallenge = undefined
+  },
   async continueWithGoogle() {
     return { displayName: 'Demo member' }
   },
   async saveProfile({ name }) {
     return { ...session.member, displayName: name.trim(), avatarUrl: session.member?.ownedShopId === rosyShopId ? rosyGlow : undefined }
   },
+  async getProfile() { return null },
+  async getInterests() { return [...session.interests] },
   async saveBodyMetrics() {
     // The demo keeps measurements in the browser session.
   },

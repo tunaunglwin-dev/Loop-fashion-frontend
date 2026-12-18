@@ -90,7 +90,11 @@ function closeMatches() {
       <p v-else-if="error" class="feed-notice" role="alert">
         {{ error }} <button type="button" class="text-link" @click="reload">Try again</button>
       </p>
-      <p v-else-if="!featured" class="feed-notice" role="status">No outfits match your search.</p>
+      <div v-else-if="!featured" class="feed-notice feed-empty">
+        <p role="status">{{ query ? 'No outfits match your search.' : 'No outfits are available yet.' }}</p>
+        <button v-if="query" type="button" class="button button-outline compact-button" @click="query = ''">Clear search</button>
+        <RouterLink v-else class="button compact-button" to="/shop">Browse shops</RouterLink>
+      </div>
       <FeedStory v-else :key="featured.id" :outfit="featured" primary
         :matches-open="matchesVisible && activeMatch?.id === featured.id"
         @filter="filterStyle" @matches="showMatches(featured, $event)"
@@ -110,7 +114,8 @@ function closeMatches() {
       <ul v-else class="feed-gallery">
         <li v-for="outfit in related" :key="outfit.id">
           <RouterLink :to="{ path: '/explore', query: { style: route.query.style, look: outfit.id } }">
-            <img :src="outfit.image" :alt="outfit.name" width="275" height="426" loading="lazy" />
+            <img v-if="outfit.image" :src="outfit.image" :alt="outfit.name" width="275" height="426" loading="lazy" />
+            <span v-else class="feed-gallery-placeholder">{{ outfit.name }}</span>
           </RouterLink>
         </li>
       </ul>

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useCollection } from './useCollection'
 import { services } from '../../services'
 import type { ShopMatch } from '../../services/contracts'
+import { apiEnabled } from '../../services/apiConfig'
 
 const props = defineProps<{ outfitId?: string }>()
 const query = ref('')
@@ -30,7 +31,7 @@ const filtered = computed(() => items.value.filter(({ shop, material, color }) =
     <p v-if="busy" role="status">Loading shops…</p>
     <p v-else-if="error" role="alert">{{ error }} <button class="text-link" type="button" @click="reload">Try again</button></p>
     <div v-else-if="!items.length">
-      <p role="status">{{ outfitId ? 'No shops are listed for this outfit.' : 'No shops are listed yet.' }}</p>
+      <p role="status">{{ outfitId && apiEnabled ? 'Outfit-to-shop matching is not available on the current API.' : outfitId ? 'No shops are listed for this outfit.' : 'No shops are listed yet.' }}</p>
       <RouterLink v-if="outfitId" class="text-link" :to="{ name: 'shop' }">Browse all shops</RouterLink>
     </div>
     <p v-else-if="!filtered.length" role="status">No shops match your search.</p>

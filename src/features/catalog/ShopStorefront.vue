@@ -6,6 +6,7 @@ import { useSubmission } from '../forms/useSubmission'
 import { services } from '../../services'
 import { useDemoSession } from '../../services/demoSession'
 import type { Storefront, StorePiece } from '../../services/contracts'
+import { apiEnabled } from '../../services/apiConfig'
 
 const props = defineProps<{ shopId: string; outfitId: string }>()
 const { session } = useDemoSession()
@@ -69,7 +70,7 @@ function showEdit() {
 function save() {
   return run(async () => {
     const text = description.value.trim()
-    if (!text) throw new Error('Enter a shop description.')
+    if (!apiEnabled && !text) throw new Error('Enter a shop description.')
     store.value = await services.updateStorefront(props.shopId, {
       description: text,
       address: address.value.trim(),
@@ -77,7 +78,7 @@ function save() {
       phone: phone.value.trim(),
     })
     editDialog.value?.close()
-    notice.value = 'Demo shop details updated in this session.'
+    notice.value = apiEnabled ? 'Shop details updated.' : 'Demo shop details updated in this session.'
   })
 }
 
@@ -129,7 +130,7 @@ function addProduct() {
         <div class="store-info">
           <h1>{{ store.shop.name }}</h1>
           <p v-if="store.handle || store.category" class="store-meta">{{ [store.handle, store.category].filter(Boolean).join(' · ') }}</p>
-          <p>{{ store.details.description }}</p>
+          <p v-if="store.details.description">{{ store.details.description }}</p>
           <dl v-if="store.details.address || store.details.email || store.details.phone || store.details.viberContact || store.details.socialUrl" class="store-contacts">
             <div v-if="store.details.address">
               <dt>Visit the studio</dt>
@@ -157,11 +158,11 @@ function addProduct() {
             <h2 id="pieces-title" ref="piecesHeading" tabindex="-1">Latest from the page</h2>
             <p class="store-meta">Shop the looks you love.</p>
           </div>
-          <div class="store-piece-filters" role="group" aria-label="Filter pieces">
+          <div v-if="store.pieces.length" class="store-piece-filters" role="group" aria-label="Filter pieces">
             <button type="button" class="button button-outline compact-button" :aria-pressed="!newOnly" @click="newOnly = false">All pieces</button>
             <button type="button" class="button button-outline compact-button" :aria-pressed="newOnly" @click="newOnly = true">New in</button>
           </div>
-          <button v-if="canEdit" class="button compact-button store-add-product" type="button" @click="showProductForm">Add product</button>
+          <button v-if="canEdit && !apiEnabled" class="button compact-button store-add-product" type="button" @click="showProductForm">Add product</button>
         </div>
         <p v-if="!pieces.length" role="status">{{ newOnly ? 'No new pieces are listed.' : 'No pieces are listed yet.' }}</p>
         <div v-else class="matched-shop-grid">
@@ -197,11 +198,11 @@ function addProduct() {
       <dialog ref="editDialog" class="store-dialog" aria-labelledby="edit-dialog-title" @cancel.prevent="!busy && editDialog?.close()">
         <form @submit.prevent="save">
           <h2 id="edit-dialog-title">Edit shop page</h2>
-          <p class="form-note">Edits are temporary in this demo.</p>
-          <FormField v-model="description" label="Description" multiline rows="3" maxlength="500" required />
+          <p v-if="!apiEnabled" class="form-note">Edits are temporary in this demo.</p>
+          <FormField v-if="!apiEnabled" v-model="description" label="Description" multiline rows="3" maxlength="500" required />
           <FormField v-model="address" label="Address" maxlength="250" />
-          <FormField v-model="email" label="Email" type="email" maxlength="254" />
-          <FormField v-model="phone" label="Phone" type="tel" maxlength="40" />
+          <FormField v-model="email" label="Email" type="email" :maxlength="apiEnabled ? 100 : 254" />
+          <FormField v-model="phone" label="Phone" type="tel" :maxlength="apiEnabled ? 30 : 40" />
           <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <div class="store-dialog-actions">
             <button type="button" class="button button-outline compact-button" :disabled="busy" @click="editDialog?.close()">Cancel</button>

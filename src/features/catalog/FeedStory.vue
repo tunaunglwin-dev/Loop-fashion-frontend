@@ -7,15 +7,16 @@ const emit = defineEmits<{ filter: [tag: string]; matches: [trigger: HTMLButtonE
 const liked = ref(false)
 const photoIndex = ref(0)
 const photos = computed(() => [props.outfit.image, ...new Set(props.outfit.additionalImages)].filter(
-  (photo, index) => index === 0 || photo !== props.outfit.image,
+  (photo, index) => Boolean(photo) && (index === 0 || photo !== props.outfit.image),
 ))
 
 </script>
 
 <template>
   <article class="feed-story">
-    <img :src="photos[photoIndex] ?? outfit.image" alt="" :loading="primary ? 'eager' : 'lazy'" />
-    <div class="reel-progress" role="group" aria-label="Outfit photos">
+    <img v-if="photos.length" :src="photos[photoIndex] ?? outfit.image" alt="" :loading="primary ? 'eager' : 'lazy'" />
+    <p v-else class="feed-photo-unavailable">Outfit image unavailable</p>
+    <div v-if="photos.length" class="reel-progress" role="group" aria-label="Outfit photos">
       <button v-for="(photo, index) in photos" :key="photo" type="button"
         :aria-label="`Photo ${index + 1} of ${photos.length}`" :aria-pressed="photoIndex === index"
         @click="photoIndex = index"></button>

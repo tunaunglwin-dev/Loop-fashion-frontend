@@ -14,6 +14,10 @@ export interface VerificationChallenge {
 
 export interface Member {
   displayName: string
+  userId?: number
+  profileId?: number
+  email?: string
+  role?: string
   avatarUrl?: string
   ownedShopId?: string
 }
@@ -127,10 +131,13 @@ export interface LoopServices {
   verifyOtp(challengeId: string, code: string): Promise<Member>
   resendOtp(challengeId: string): Promise<VerificationChallenge>
   signIn(input: Credentials): Promise<Member>
+  signOut(): Promise<void>
   continueWithGoogle(): Promise<Member>
   saveProfile(input: ProfileInput): Promise<Member>
+  getProfile(): Promise<ProfileInput | null>
   saveBodyMetrics(input: BodyMetrics): Promise<void>
   listTags(): Promise<string[]>
+  getInterests(): Promise<string[]>
   saveInterests(tags: string[]): Promise<void>
   listOutfits(): Promise<Outfit[]>
   listShops(): Promise<Shop[]>
