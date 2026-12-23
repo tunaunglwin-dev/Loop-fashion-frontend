@@ -22,6 +22,12 @@ export async function apiRequest<T>(path: string, options: { method?: string; bo
     throw new Error('Could not reach the Loop API. Please try again.')
   }
   const result = await response.json().catch(() => null)
-  if (!response.ok) throw new ApiError(response.status, result?.message || `Request failed (${response.status}).`)
+  if (!response.ok) {
+    const fieldMessages = result?.fieldErrors && typeof result.fieldErrors === 'object'
+      ? Object.values(result.fieldErrors).filter((message): message is string => typeof message === 'string' && message.trim().length > 0)
+      : []
+    const message = fieldMessages.join(' ') || (typeof result?.message === 'string' ? result.message : `Request failed (${response.status}).`)
+    throw new ApiError(response.status, message)
+  }
   return result as T
 }

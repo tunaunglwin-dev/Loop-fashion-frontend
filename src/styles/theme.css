@@ -105,6 +105,7 @@ main:focus { outline: none; }
 .account-panel h1 { font-size: var(--text-account-heading); font-weight: var(--font-weight-heading); line-height: 1.25; text-align: center; }
 .account-fields { width: min(100%, 23rem); margin-inline: auto; margin-top: 1.25rem; }
 .credentials-form { display: grid; gap: .7rem; }
+.auth-preview-notice { padding: .6rem .75rem; border: 1px solid var(--color-outline); border-radius: .65rem; text-align: center; background: var(--color-canvas); }
 .credentials-form--sign-in .credentials-submit { margin-top: .2rem; }
 .form-divider { display: flex; align-items: center; gap: .48em; width: 74%; margin-inline: auto; font-size: .85rem; line-height: 1; }
 .form-divider::before, .form-divider::after { content: ""; height: 1px; background: var(--color-ink); flex: 1; }
@@ -127,6 +128,8 @@ main:focus { outline: none; }
 .profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
 .profile-form .align-end, .interests-form .align-end { min-width: 7rem; }
 .photo-picker { display: flex; align-items: center; gap: 1rem; }
+.photo-picker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; min-width: 0; }
+.photo-remove { min-height: var(--control-height); color: var(--color-muted); }
 .photo-preview {
   display: grid;
   place-items: center;

@@ -1,6 +1,9 @@
 node_modules/
 dist/
 .vercel/
-.env.local
-.env.*.local
+.env
+.env.*
+!.env.example
+.local-tools/
+Loop-server-*/
 *.tsbuildinfo

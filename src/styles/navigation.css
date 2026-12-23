@@ -81,6 +81,11 @@ html:has(.mobile-drawer[open]) { overflow: hidden; }
 .drawer-account .drawer-links a:is(:hover, .router-link-exact-active) { background: #efeff1; color: var(--color-ink); }
 .drawer-member { display: flex; align-items: center; gap: .65rem; padding-inline: .25rem; color: var(--color-muted); overflow-wrap: anywhere; }
 .drawer-member img { flex: none; width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 50%; }
+.account-avatar-placeholder { position: relative; display: block; flex: none; width: 2.7rem; aspect-ratio: 1; border-radius: 50%; background: #efeff1; border: 1px solid #dedee2; color: #777; }
+.account-avatar-placeholder::before, .account-avatar-placeholder::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); background: currentColor; }
+.account-avatar-placeholder::before { top: 21%; width: 28%; aspect-ratio: 1; border-radius: 50%; }
+.account-avatar-placeholder::after { bottom: 19%; width: 54%; height: 30%; border-radius: 1rem 1rem .3rem .3rem; }
+.drawer-member .account-avatar-placeholder { width: 2.5rem; }
 .drawer-sign-in { align-self: stretch; margin-top: .35rem; }
 
 @media (prefers-reduced-motion: no-preference) {

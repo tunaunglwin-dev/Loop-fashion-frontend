@@ -62,13 +62,14 @@ function googleDemo() {
 <template>
   <AccountPanel :title="registration ? 'Create Account' : 'Login Account'">
     <form class="account-fields credentials-form" :class="{ 'credentials-form--sign-in': !registration }" @submit.prevent="submit">
+      <p v-if="!apiEnabled" class="form-note auth-preview-notice">Preview mode. Use sample account details.</p>
       <FormField v-if="registration" v-model="username" label="username" name="username" autocomplete="username" minlength="3" maxlength="50" required />
       <FormField v-model="email" label="email" name="email" type="email" autocomplete="email" maxlength="254" required />
       <FormField v-model="password" label="password" name="password" type="password" :autocomplete="registration ? 'new-password' : 'current-password'" :minlength="registration ? 8 : undefined" :maxlength="registration && apiEnabled ? 72 : 128" required />
       <p v-if="error" class="form-error" role="alert">{{ error }}</p>
       <button class="button w-full credentials-submit" type="submit" :disabled="busy">{{ registration ? 'Sign Up' : 'Sign in' }}</button>
       <div class="form-divider"><span>OR</span></div>
-      <button class="button button-outline google-button w-full" type="button" :disabled="busy" aria-describedby="google-demo" @click="googleDemo">
+      <button class="button button-outline google-button w-full" type="button" :disabled="busy || apiEnabled" aria-describedby="google-demo" @click="googleDemo">
         <img :src="googleMark" width="28" height="28" alt="" /> continue with Google
       </button>
       <span id="google-demo" :class="apiEnabled ? 'form-note' : 'sr-only'">{{ apiEnabled ? 'Google sign-in is coming soon.' : 'Opens a demo session. Google account access will be available after API integration.' }}</span>

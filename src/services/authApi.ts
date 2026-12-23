@@ -1,5 +1,6 @@
 import { apiBaseUrl } from './apiConfig'
 import type { Credentials, Member, Registration, VerificationChallenge } from './contracts'
+import { OtpVerificationError } from './otpVerification'
 
 interface AuthResponse {
   accessToken: string
@@ -29,7 +30,19 @@ async function authRequest<T>(path: string, body: object): Promise<T> {
   }
   const result = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new Error(result?.message || `Authentication request failed (${response.status}).`)
+    const message = typeof result?.message === 'string' ? result.message : `Authentication request failed (${response.status}).`
+    if (path === 'verify-otp') {
+      if (response.status === 429 || /too many.*otp.*attempts/i.test(message)) {
+        throw new OtpVerificationError('limit', message)
+      }
+      if (response.status === 400 && /invalid otp code/i.test(message)) {
+        throw new OtpVerificationError('invalid', message)
+      }
+      if (response.status === 400 && /expired|no active otp/i.test(message)) {
+        throw new OtpVerificationError('expired', message)
+      }
+    }
+    throw new Error(message)
   }
   return result as T
 }

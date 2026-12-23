@@ -43,7 +43,7 @@ onBeforeUnmount(() => URL.revokeObjectURL(preview.value))
       <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="pick" />
       <div class="photo-picker-actions">
         <button type="button" class="button" :class="{ 'button-outline': variant === 'outfit' }" @click="input?.click()">{{ preview ? 'Change photo' : label }}</button>
-        <button v-if="preview && variant === 'outfit'" type="button" class="text-link photo-remove" @click="remove">Remove photo</button>
+        <button v-if="preview" type="button" class="text-link photo-remove" @click="remove">Remove photo</button>
       </div>
     </div>
     <p v-if="error" class="form-error" role="alert">{{ error }}</p>

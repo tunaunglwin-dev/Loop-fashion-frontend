@@ -1,6 +1,7 @@
 import { rosyPieces, sampleOutfits, sampleShops, styleTags } from './catalog'
 import type { LoopServices, Storefront, StorefrontDetails, StorePiece } from './contracts'
 import { useDemoSession } from './demoSession'
+import { OtpVerificationError } from './otpVerification'
 import rosyGlow from '../assets/store-rosy-glow.jpg'
 
 const demoOtp = '123456'
@@ -54,7 +55,7 @@ export const demoServices: LoopServices = {
   },
   async verifyOtp(challengeId, code) {
     if (pendingChallenge?.id !== challengeId) throw new Error('Start sign-up again to get a new code.')
-    if (code !== demoOtp) throw new Error('That code did not match. Try the demo code shown below.')
+    if (code !== demoOtp) throw new OtpVerificationError('invalid', 'That code did not match. Try the demo code shown below.')
     const displayName = pendingChallenge.username
     pendingChallenge = undefined
     return { displayName }

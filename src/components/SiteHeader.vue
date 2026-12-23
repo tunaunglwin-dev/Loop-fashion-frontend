@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import { useDemoSession } from '../services/demoSession'
-import demoAvatar from '../assets/demo-avatar.jpg'
 import { services } from '../services'
 
 defineProps<{ account: boolean }>()
@@ -82,7 +81,8 @@ async function leaveAccount() {
       <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to">{{ link.label }}</RouterLink>
       <details v-if="session.member" ref="accountMenu" class="profile-menu">
         <summary aria-label="Account menu">
-          <img :src="session.member.avatarUrl ?? demoAvatar" alt="" width="52" height="52" />
+          <img v-if="session.member.avatarUrl" :src="session.member.avatarUrl" alt="" width="52" height="52" />
+          <span v-else class="account-avatar-placeholder" aria-hidden="true"></span>
         </summary>
         <div class="profile-menu-links">
           <RouterLink v-for="link in accountLinks" :key="link.label" :to="link.to" @click="accountMenu && (accountMenu.open = false)">{{ link.label }}</RouterLink>
@@ -127,7 +127,8 @@ async function leaveAccount() {
         </nav>
         <div v-if="session.member" class="drawer-account">
           <p class="drawer-member">
-            <img :src="session.member.avatarUrl ?? demoAvatar" alt="" width="40" height="40" />
+            <img v-if="session.member.avatarUrl" :src="session.member.avatarUrl" alt="" width="40" height="40" />
+            <span v-else class="account-avatar-placeholder" aria-hidden="true"></span>
             <span>{{ session.member.displayName }}</span>
           </p>
           <nav class="drawer-links" aria-label="Account">
