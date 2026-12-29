@@ -1,19 +1,24 @@
 <script setup lang="ts">
+import { limits } from '../validation/rules'
 import { reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import AccountPanel from '../components/AccountPanel.vue'
 import FormField from '../components/FormField.vue'
 import PhotoPicker from '../components/PhotoPicker.vue'
 import type { ShopRegistration } from '../services/contracts'
-import { useDemoSession } from '../services/demoSession'
+import { useSession } from '../services/session'
 import { services } from '../services'
 import { useSubmission } from '../features/forms/useSubmission'
-import { apiEnabled } from '../services/apiConfig'
 import { canManageShop } from '../services/contentApi'
 
-const { session } = useDemoSession()
+const { session } = useSession()
 const router = useRouter()
 const { busy, error, run } = useSubmission()
+async function switchAccount(path: string) {
+  void services.signOut().catch(() => undefined)
+  useSession().signOut()
+  await router.replace(path)
+}
 const form = reactive<ShopRegistration>({
   pageName: '',
   pageImage: null,
@@ -38,7 +43,12 @@ function revealInvalidContact(event: Event) {
 
 <template>
   <AccountPanel class="shop-registration-panel" title="Register a shop page" variant="wide">
-    <div v-if="session.member?.ownedShopId" class="profile-form">
+    <section v-if="!canManageShop(session.member)" class="profile-form">
+      <p>Shop pages belong to a shop owner account. Continuing will sign you out of your personal account.</p>
+      <button class="button" @click="switchAccount('/shop/sign-up')">Register as a shop owner</button>
+      <button class="button button-outline" @click="switchAccount('/shop/sign-in')">Sign in as a shop owner</button>
+    </section>
+    <div v-else-if="session.member?.ownedShopId" class="profile-form">
       <p>This account already owns a shop page.</p>
       <RouterLink class="button align-end" :to="{ name: 'shop', query: { shop: session.member.ownedShopId } }">
         Open my storefront
@@ -47,30 +57,27 @@ function revealInvalidContact(event: Event) {
     <form v-else class="profile-form shop-registration-form" @submit.prevent="submit" @invalid.capture="revealInvalidContact">
       <p v-if="session.member" class="form-note">Page owner: {{ session.member.displayName }}</p>
       <FormField v-model="form.pageName" label="Shop page name" name="pageName" autocomplete="organization"
-        maxlength="120" pattern=".*\S.*" required />
-      <section v-if="!apiEnabled" class="shop-registration-photo" aria-labelledby="shop-image-label">
+        :maxlength="limits.shopName" pattern=".*\S.*" required />
+      <section class="shop-registration-photo" aria-labelledby="shop-image-label">
         <h2 id="shop-image-label">Page image <span class="form-note">(optional)</span></h2>
         <PhotoPicker v-model="form.pageImage" variant="outfit" label="Upload page image" placeholder="No image" />
         <p class="form-note">JPG, PNG or WebP up to 8 MB.</p>
       </section>
-      <p v-else class="form-note">Page picture upload will be available when the shop image endpoint is ready.</p>
       <details class="shop-registration-contacts">
         <summary>Contact details <span class="form-note">(optional)</span></summary>
         <div class="profile-fields">
           <FormField v-model="form.email" label="Shop email" name="email" type="email"
-            autocomplete="email" maxlength="100" />
+            autocomplete="email" :maxlength="limits.shopEmail" />
           <FormField v-model="form.hotlineNumber" label="Hotline number" name="hotlineNumber"
-            type="tel" autocomplete="tel" maxlength="30" />
-          <FormField v-model="form.viberContact" label="Viber contact" name="viberContact" maxlength="30" />
-          <FormField v-model="form.socialUrl" label="Social link" name="socialUrl" type="url" />
+            type="tel" autocomplete="tel" :maxlength="limits.phone" />
+          <FormField v-model="form.viberContact" label="Viber contact" name="viberContact" :maxlength="limits.phone" />
+          <FormField v-model="form.socialUrl" label="Social link" name="socialUrl" type="url" :maxlength="limits.url" />
           <FormField class="shop-registration-address" v-model="form.address" label="Shop address" name="address"
-            autocomplete="street-address" multiline rows="2" />
+            :maxlength="limits.address" autocomplete="street-address" multiline rows="2" />
         </div>
       </details>
-      <p v-if="!apiEnabled" class="form-note">Demo shop pages are available until you reload the tab.</p>
-      <p v-else-if="!canManageShop(session.member)" class="form-note">The current server requires shop-owner access to create a page.</p>
       <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-      <button class="button align-end" type="submit" :disabled="busy || (apiEnabled && !canManageShop(session.member))">
+      <button class="button align-end" type="submit" :disabled="busy || !canManageShop(session.member)">
         {{ busy ? 'Creating shop page…' : 'Create shop page' }}
       </button>
     </form>

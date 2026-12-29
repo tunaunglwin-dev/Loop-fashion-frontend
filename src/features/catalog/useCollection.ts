@@ -1,19 +1,25 @@
-import { onMounted, shallowRef, ref } from 'vue'
+import { onBeforeUnmount, onMounted, shallowRef, ref } from 'vue'
 
-export function useCollection<T>(load: () => Promise<T[]>) {
+export function useCollection<T>(load: (signal: AbortSignal) => Promise<T[]>) {
   const items = shallowRef<T[]>([])
   const busy = ref(true)
   const error = ref('')
 
+  let active: AbortController | undefined
+  onBeforeUnmount(() => active?.abort())
   async function reload() {
+    active?.abort()
+    const controller = new AbortController()
+    active = controller
     busy.value = true
     error.value = ''
     try {
-      items.value = await load()
+      const data = await load(controller.signal)
+      if (!controller.signal.aborted) items.value = data
     } catch {
-      error.value = 'This content could not load. Please try again.'
+      if (!controller.signal.aborted) error.value = 'This content could not load. Please try again.'
     } finally {
-      busy.value = false
+      if (!controller.signal.aborted) busy.value = false
     }
   }
 

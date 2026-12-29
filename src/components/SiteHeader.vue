@@ -2,11 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
-import { useDemoSession } from '../services/demoSession'
+import { useSession } from '../services/session'
+import { isAdmin } from '../services/access'
 import { services } from '../services'
 
 defineProps<{ account: boolean }>()
-const { session, signOut } = useDemoSession()
+const { session, signOut } = useSession()
 const route = useRoute()
 const router = useRouter()
 const accountMenu = ref<HTMLDetailsElement>()
@@ -26,7 +27,8 @@ const mainLinks = computed<MenuLink[]>(() => [
   { to: '/contact', label: 'Contact' },
 ])
 const accountLinks = computed<MenuLink[]>(() => [
-  { label: 'Profile setup', to: { name: 'profile' } },
+  ...(isAdmin(session.member) ? [{ label: 'Admin dashboard', to: '/admin' }] : []),
+  { label: 'Profile Settings', to: { name: 'profile' } },
   ...(session.member?.ownedShopId ? [{ label: 'My storefront', to: { name: 'shop', query: { shop: session.member.ownedShopId } } }] : []),
   ...(!session.member?.ownedShopId ? [{ label: 'Create page', to: { name: 'register-shop' } }] : []),
   { label: 'Favourite hashtags', to: { name: 'interests' } },
@@ -63,13 +65,11 @@ async function leaveAccount() {
   signingOut.value = true
   closeDrawer()
   try {
-    await services.signOut()
-  } catch (error) {
-    console.warn('Could not revoke the server session.', error)
+    void services.signOut().catch(() => console.warn('Could not revoke the server session.'))
+    if (route.meta.requiresMember) await router.replace('/explore')
   } finally {
     signOut()
     signingOut.value = false
-    if (route.meta.requiresMember) await router.replace('/explore')
   }
 }
 </script>

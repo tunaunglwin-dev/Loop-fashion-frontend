@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { limits } from '../validation/rules'
+import LoopLoader from "../components/LoopLoader.vue"
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import FeedStory from '../features/catalog/FeedStory.vue'
@@ -23,7 +25,7 @@ onUnmounted(() => phoneLayout.removeEventListener('change', syncLayout))
 const matchesVisible = computed(() => matchesExpanded.value && (!onPhone.value || viewingMatches.value))
 const matchTrigger = ref<HTMLButtonElement>()
 const matchesTitle = ref<HTMLElement>()
-const { items: outfits, busy, error, reload } = useCollection(() => services.listOutfits())
+const { items: outfits, busy, error, reload } = useCollection(signal => services.listOutfits(signal))
 const needle = computed(() => query.value.trim().toLowerCase().replace(/^#/, ''))
 const filtered = computed(() => outfits.value.filter(outfit => {
   return [outfit.name, ...outfit.tags].join(' ').toLowerCase().includes(needle.value)
@@ -82,11 +84,11 @@ function closeMatches() {
     <div class="home-search">
       <label class="catalog-search">
         <span class="sr-only">Search outfits</span>
-        <input v-model="query" type="search" placeholder="Search" />
+        <input v-model="query" type="search" :maxlength="limits.search" placeholder="Search" />
       </label>
     </div>
     <div ref="featuredRegion" class="home-feature">
-      <p v-if="busy" class="feed-notice" role="status">Loading outfits…</p>
+      <LoopLoader v-if="busy" label="Loading outfits…" />
       <p v-else-if="error" class="feed-notice" role="alert">
         {{ error }} <button type="button" class="text-link" @click="reload">Try again</button>
       </p>

@@ -85,10 +85,19 @@
     radial-gradient(ellipse at 95% 18rem, #d8dfec85, transparent 28rem);
 }
 .home-feed .catalog-search input { background: #555d6bd9; }
+.home-feed .feed-story-tools { top: clamp(2rem, 100% - 19rem, 36%); }
 .home-feed .feed-story-content {
-  background: linear-gradient(180deg, #171b222b, #171b2245);
-  border-top: 1px solid #ffffff30;
+  min-height: 0;
+  padding-block: .4rem .125rem;
+  background: linear-gradient(150deg, #ffffff24, #15192342 75%), #12162032;
+  border-top: 1px solid #ffffff59;
+  box-shadow: inset 0 1px 0 #ffffff14;
   text-shadow: 0 1px 4px #000c;
+}
+.home-feed .feed-story-content h2 { line-height: 1.2; }
+.home-feed .feed-story-tags button { min-height: 2rem; }
+@media (pointer: coarse) {
+  .home-feed .feed-story-tags button { min-height: 2.75rem; }
 }
 .home-feed .reel-control { background: #f3f5f9c9; border: 1px solid #ffffff80; }
 .home-feed .reel-control:is(:hover, [aria-expanded="true"]) { background: #f8f9fdf5; }
@@ -117,8 +126,8 @@
     backdrop-filter: blur(12px) saturate(115%);
   }
   .home-feed .feed-story-content {
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(5px) saturate(125%);
+    backdrop-filter: blur(5px) saturate(125%);
   }
   .home-feed .feed-matches { background: #f8f9fcc0; }
   .home-feed .feed-matches-heading { background: #f4f6fbbe; }

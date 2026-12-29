@@ -1,27 +1,22 @@
 <script setup lang="ts">
+import LoopLoader from "../components/LoopLoader.vue"
 import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import PhotoPicker from '../components/PhotoPicker.vue'
 import { useSubmission } from '../features/forms/useSubmission'
 import { useCollection } from '../features/catalog/useCollection'
 import { services } from '../services'
 import type { FitCheckInput, LoopServices, ShopMatch } from '../services/contracts'
-import { useDemoSession } from '../services/demoSession'
-import { apiEnabled } from '../services/apiConfig'
+import { useSession } from '../services/session'
 
-const { session, setFitCheckDraft } = useDemoSession()
+const { session, setFitCheckDraft } = useSession()
 const form = reactive<FitCheckInput>({ ...session.fitCheckDraft })
 watch(form, () => setFitCheckDraft(form), { flush: 'sync' })
 const occasions = ['Campus', 'Café hangout', 'Work', 'Weekend']
 const { items: tags, error: tagError, busy: loading, reload } = useCollection(() => services.listTags())
 const { busy, error, run } = useSubmission()
 const result = shallowRef<Awaited<ReturnType<LoopServices['checkFit']>>>()
-const { items: catalog, busy: previewBusy } = useCollection(() => services.listOutfits())
-const starterIds = ['lean-and-old-skool', 'black-dress', 'striped-knit']
-const visibleOutfits = computed(() => {
-  if (result.value) return result.value.outfits
-  const starters = starterIds.flatMap(id => catalog.value.filter(outfit => outfit.id === id))
-  return [...starters, ...catalog.value.filter(outfit => !starterIds.includes(outfit.id))].slice(0, 3)
-})
+const { items: catalog, busy: previewBusy } = useCollection(signal => services.listOutfits(signal))
+const visibleOutfits = computed(() => result.value?.outfits ?? catalog.value.slice(0, 3))
 const suggestionsHeading = ref<HTMLHeadingElement>()
 const view = ref<'outfits' | 'shops'>('outfits')
 const shopMatches = shallowRef<(ShopMatch & { outfitId: string })[]>()
@@ -112,7 +107,7 @@ function submit() {
       <template v-if="view === 'outfits'">
         <p v-if="result" class="form-note" role="status">{{ result.note }}</p>
         <p v-else class="form-note">Choose an occasion and style to tailor these starter looks.</p>
-        <p v-if="!result && previewBusy" class="form-note" role="status">Loading starter looks…</p>
+        <LoopLoader v-if="!result && previewBusy" label="Loading starter looks…" />
         <div class="fit-result-grid">
           <RouterLink v-for="outfit in visibleOutfits" :key="outfit.id" class="fit-look"
             :to="{ path: '/explore', query: { look: outfit.id } }">
@@ -122,7 +117,7 @@ function submit() {
         </div>
         <p v-if="result && !result.outfits.length" role="status">No outfits found.</p>
       </template>
-      <p v-else-if="shopsBusy || (!result && previewBusy)" role="status">Loading matching shops…</p>
+      <LoopLoader v-else-if="shopsBusy || (!result && previewBusy)" label="Loading matching shops…" />
       <p v-else-if="shopsError" role="alert">{{ shopsError }} <button type="button" class="text-link" @click="loadShops">Try again</button></p>
       <div v-else-if="shopMatches?.length" class="fit-result-grid">
         <article v-for="{ shop, outfitId, material, color } in shopMatches" :key="shop.id" class="matched-shop-card">
@@ -136,7 +131,7 @@ function submit() {
           </div>
         </article>
       </div>
-      <p v-else role="status">{{ apiEnabled ? 'Outfit-to-shop matching is not available on the current API.' : 'No matching shops found.' }}</p>
+      <p v-else role="status">No matching shops found.</p>
     </section>
     </div>
   </section>

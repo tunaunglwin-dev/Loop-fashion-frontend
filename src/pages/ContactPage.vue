@@ -1,51 +1,39 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import FormField from '../components/FormField.vue'
-import { useSubmission } from '../features/forms/useSubmission'
-import { services } from '../services'
-
-const message = reactive({ name: '', email: '', message: '' })
-const notice = ref('')
-const { busy, error, run } = useSubmission()
-
-function submit() {
-  return run(async () => {
-    notice.value = ''
-    const input = { name: message.name.trim(), email: message.email.trim(), message: message.message.trim() }
-    if (!input.name || !input.message) throw new Error('Enter your name and a message.')
-    const receipt = await services.submitContact(input)
-    notice.value = receipt.demo ? 'Demo submission complete. No message was sent.' : 'Your message was sent.'
-    Object.assign(message, { name: '', email: '', message: '' })
-  })
-}
+import cover from '../assets/hero-blue.jpg'
+const email = import.meta.env.VITE_CONTACT_EMAIL?.trim()
 </script>
 
 <template>
-  <section class="content-shell contact-page">
-    <div class="page-intro">
-      <h1>Contact Loop</h1>
-      <p>Send a question about outfits, local shops, or working with Loop.</p>
-    </div>
-    <div class="contact-layout">
-      <form class="surface content-form contact-form" @submit.prevent="submit">
-        <h2>Send a message</h2>
-        <div class="content-form-fields">
-          <FormField v-model="message.name" label="Name" autocomplete="name" maxlength="80" required />
-          <FormField v-model="message.email" label="Email" type="email" autocomplete="email" maxlength="254" required />
-        </div>
-        <FormField v-model="message.message" label="Message" multiline rows="5" maxlength="2000" required />
-        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-        <p v-if="notice" class="contact-notice" role="status">{{ notice }}</p>
-        <div class="contact-actions">
-          <p class="form-note">Demo form. Use sample details.</p>
-          <button class="button" :disabled="busy">{{ busy ? 'Submitting…' : 'Submit message' }}</button>
-        </div>
-      </form>
-      <aside class="contact-links" aria-labelledby="contact-browse">
-        <h2 id="contact-browse">Looking for a shop?</h2>
-        <p class="form-note">Open a shop page to find its contact details, where available.</p>
-        <RouterLink class="button button-outline form-action-link" :to="{ name: 'shop' }">Browse shops <span aria-hidden="true">→</span></RouterLink>
-      </aside>
+  <section class="reach" aria-labelledby="contact-title">
+    <img :src="cover" alt="" />
+    <div class="details">
+      <h1 id="contact-title">Contact Loop</h1>
+      <div v-if="email">
+        <h2>Talk to the team</h2>
+        <a :href="'mailto:' + email">{{ email }} ↗</a>
+      </div>
+      <div>
+        <h2>Ask a shop</h2>
+        <p>For sizing, stock or delivery, open the shop’s page and use its listed contact details.</p>
+        <RouterLink class="button" :to="{ name: 'shop' }">Browse shops <span aria-hidden="true">→</span></RouterLink>
+      </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+.reach { width: min(810px, 92%); margin: clamp(24px, 6vw, 72px) auto; display:grid; grid-template-columns: 32% 1fr; background:white; border-radius:20px; overflow:hidden; box-shadow:0 8px 36px #0000000c }
+.reach img { width:100%; height:100%; object-fit:cover; object-position:center 22%; filter:grayscale(1) }
+.details { padding:clamp(24px, 4vw, 52px); align-self:center; overflow-wrap:anywhere }
+h1 { font-size:clamp(28px, 4vw, 42px); letter-spacing:-.04em }
+.details div { border-top:1px solid #ddd; margin-top:24px; padding-top:20px }
+h2 { font-size:18px; margin-bottom:8px }
+p { color:#555; line-height:1.6; margin-bottom:22px }
+a { color:inherit }
+.button { background:#101010; color:white; gap:18px; text-decoration:none; padding-inline:22px }
+@media(max-width:600px) {
+  .reach { grid-template-columns:100% }
+  .reach img { height:150px; object-position:center 16% }
+  .button { width:100% }
+}
+</style>

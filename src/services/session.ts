@@ -19,7 +19,7 @@ function clearLocalAvatar() {
   localAvatarUrl = ''
 }
 
-export function useDemoSession() {
+export function useSession() {
   return {
     session: readonly(state),
     beginVerification(challenge: VerificationChallenge) {

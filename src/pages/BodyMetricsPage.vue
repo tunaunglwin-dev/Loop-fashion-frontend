@@ -5,7 +5,7 @@ import AccountPanel from '../components/AccountPanel.vue'
 import { useSubmission } from '../features/forms/useSubmission'
 import { services } from '../services'
 import type { BodyMetrics, SkinTone } from '../services/contracts'
-import { useDemoSession } from '../services/demoSession'
+import { useSession } from '../services/session'
 
 const measurements = [
   { key: 'heightCm', label: 'height', min: 120, max: 220, initial: 160, unit: 'cm' },
@@ -25,7 +25,7 @@ const skinTypes = ['Dry', 'Normal', 'Combination', 'Oily'] as const
 const undertones = ['Cool', 'Neutral', 'Warm'] as const
 
 const router = useRouter()
-const { session, setBodyMetrics } = useDemoSession()
+const { session, setBodyMetrics } = useSession()
 const { busy, error, run } = useSubmission()
 const draft = reactive<BodyMetrics>({ ...session.bodyMetrics })
 const skinIndex = computed(() => draft.skinType ? skinTypes.indexOf(draft.skinType) : 1)
@@ -48,7 +48,7 @@ function next() {
 <template>
   <AccountPanel title="Select Body Metrics" variant="wide">
     <form class="body-metrics-form" @submit.prevent="next">
-      <p class="form-note">These measurements are optional. Demo suggestions use your occasion and style.</p>
+      <p class="form-note">These measurements are optional. Save only the measurements you want to share with Loop.</p>
       <div class="metrics-fields">
         <label v-for="field in measurements" :key="field.key" class="metric">
           <span>{{ field.label }}</span>

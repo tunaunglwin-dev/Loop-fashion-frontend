@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
+import { preparePhoto } from '../validation/photo'
 
 defineProps<{ label: string; placeholder: string; variant?: 'outfit' }>()
 const model = defineModel<File | null>({ required: true })
@@ -12,17 +13,24 @@ watch(model, file => {
   preview.value = file ? URL.createObjectURL(file) : ''
 }, { immediate: true })
 
-function pick(event: Event) {
+const processing = ref(false)
+async function pick(event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
   target.value = ''
   if (!file) return
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
-    error.value = 'Choose a JPG, PNG, or WebP image under 8 MB.'
-    return
-  }
-  model.value = file
+  processing.value = true
+  target.setCustomValidity('Wait for the photo to finish processing.')
   error.value = ''
+  try {
+    model.value = await preparePhoto(file)
+  } catch (cause) {
+    error.value = cause instanceof Error && !(cause instanceof DOMException)
+      ? cause.message : 'This photo could not be opened. Choose another image.'
+  } finally {
+    target.setCustomValidity('')
+    processing.value = false
+  }
 }
 
 function remove() {
@@ -40,10 +48,10 @@ onBeforeUnmount(() => URL.revokeObjectURL(preview.value))
         <img v-if="preview" :src="preview" alt="Selected photo preview" />
         <span v-else>{{ placeholder }}</span>
       </div>
-      <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="pick" />
+      <input ref="input" class="sr-only" tabindex="-1" aria-label="Choose image" type="file" accept="image/jpeg,image/png,image/webp" @change="pick" />
       <div class="photo-picker-actions">
-        <button type="button" class="button" :class="{ 'button-outline': variant === 'outfit' }" @click="input?.click()">{{ preview ? 'Change photo' : label }}</button>
-        <button v-if="preview" type="button" class="text-link photo-remove" @click="remove">Remove photo</button>
+        <button type="button" class="button" :disabled="processing" :class="{ 'button-outline': variant === 'outfit' }" @click="input?.click()">{{ processing ? 'Preparing photo…' : preview ? 'Change photo' : label }}</button>
+        <button v-if="preview" type="button" :disabled="processing" class="text-link photo-remove" @click="remove">Remove photo</button>
       </div>
     </div>
     <p v-if="error" class="form-error" role="alert">{{ error }}</p>

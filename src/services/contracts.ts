@@ -4,18 +4,18 @@ export interface Credentials {
 }
 
 export interface Registration extends Credentials {
+  roleName?: 'USER' | 'SHOP_OWNER'
   username: string
 }
 
 export interface VerificationChallenge {
   challengeId: string
-  demoCode?: string
 }
 
 export interface Member {
   displayName: string
   userId?: number
-  profileId?: number
+  profileId?: number | null
   email?: string
   role?: string
   avatarUrl?: string
@@ -114,12 +114,6 @@ export interface Storefront {
   canEdit: boolean
 }
 
-export interface ContactInput {
-  name: string
-  email: string
-  message: string
-}
-
 export interface FitCheckInput {
   occasion: string
   style: string
@@ -127,25 +121,23 @@ export interface FitCheckInput {
 }
 
 export interface LoopServices {
-  register(input: Registration): Promise<VerificationChallenge>
-  verifyOtp(challengeId: string, code: string): Promise<Member>
-  resendOtp(challengeId: string): Promise<VerificationChallenge>
-  signIn(input: Credentials): Promise<Member>
+  register(input: Registration, signal?: AbortSignal): Promise<VerificationChallenge>
+  verifyOtp(challengeId: string, code: string, signal?: AbortSignal): Promise<Member>
+  resendOtp(challengeId: string, signal?: AbortSignal): Promise<VerificationChallenge>
+  signIn(input: Credentials, signal?: AbortSignal): Promise<Member>
   signOut(): Promise<void>
-  continueWithGoogle(): Promise<Member>
   saveProfile(input: ProfileInput): Promise<Member>
   getProfile(): Promise<ProfileInput | null>
   saveBodyMetrics(input: BodyMetrics): Promise<void>
   listTags(): Promise<string[]>
   getInterests(): Promise<string[]>
   saveInterests(tags: string[]): Promise<void>
-  listOutfits(): Promise<Outfit[]>
-  listShops(): Promise<Shop[]>
-  listShopMatches(outfitId: string): Promise<ShopMatch[]>
+  listOutfits(signal?: AbortSignal): Promise<Outfit[]>
+  listShops(signal?: AbortSignal): Promise<Shop[]>
+  listShopMatches(outfitId: string, signal?: AbortSignal): Promise<ShopMatch[]>
   getStorefront(shopId: string): Promise<Storefront | null>
   registerShop(input: ShopRegistration): Promise<Storefront>
   addStorePiece(shopId: string, input: ProductPost): Promise<Storefront>
   updateStorefront(shopId: string, input: StorefrontDetails): Promise<Storefront>
-  submitContact(input: ContactInput): Promise<{ demo: boolean }>
   checkFit(input: FitCheckInput): Promise<{ note: string; outfits: Outfit[] }>
 }

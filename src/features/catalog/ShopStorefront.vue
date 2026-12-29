@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import { limits } from '../../validation/rules'
+import LoopLoader from "../../components/LoopLoader.vue"
 import { computed, ref, shallowRef, watch } from 'vue'
 import FormField from '../../components/FormField.vue'
 import PhotoPicker from '../../components/PhotoPicker.vue'
 import { useSubmission } from '../forms/useSubmission'
 import { services } from '../../services'
-import { useDemoSession } from '../../services/demoSession'
+import { useSession } from '../../services/session'
 import type { Storefront, StorePiece } from '../../services/contracts'
-import { apiEnabled } from '../../services/apiConfig'
 
 const props = defineProps<{ shopId: string; outfitId: string }>()
-const { session } = useDemoSession()
+const { session } = useSession()
 const store = shallowRef<Storefront | null>(null)
 const loading = ref(true)
 const loadError = ref('')
@@ -70,7 +71,6 @@ function showEdit() {
 function save() {
   return run(async () => {
     const text = description.value.trim()
-    if (!apiEnabled && !text) throw new Error('Enter a shop description.')
     store.value = await services.updateStorefront(props.shopId, {
       description: text,
       address: address.value.trim(),
@@ -78,7 +78,7 @@ function save() {
       phone: phone.value.trim(),
     })
     editDialog.value?.close()
-    notice.value = apiEnabled ? 'Shop details updated.' : 'Demo shop details updated in this session.'
+    notice.value = 'Shop details updated.'
   })
 }
 
@@ -109,7 +109,7 @@ function addProduct() {
     newOnly.value = false
     productDialog.value?.close()
     productPhoto.value = null
-    notice.value = 'Product added to your demo storefront.'
+    notice.value = 'Product added.'
   })
 }
 </script>
@@ -120,7 +120,7 @@ function addProduct() {
       <span aria-hidden="true">←</span>
       {{ outfitId ? 'Back to matching shops' : 'View all shops' }}
     </RouterLink>
-    <p v-if="loading" role="status">Loading shop…</p>
+    <LoopLoader v-if="loading" label="Loading shop…" />
     <p v-else-if="loadError" role="alert">{{ loadError }} <button class="text-link" type="button" @click="load">Try again</button></p>
     <h1 v-else-if="!store">Shop not found</h1>
     <template v-else>
@@ -162,12 +162,12 @@ function addProduct() {
             <button type="button" class="button button-outline compact-button" :aria-pressed="!newOnly" @click="newOnly = false">All pieces</button>
             <button type="button" class="button button-outline compact-button" :aria-pressed="newOnly" @click="newOnly = true">New in</button>
           </div>
-          <button v-if="canEdit && !apiEnabled" class="button compact-button store-add-product" type="button" @click="showProductForm">Add product</button>
+          <button v-if="canEdit" class="button compact-button store-add-product" type="button" @click="showProductForm">Add product</button>
         </div>
         <p v-if="!pieces.length" role="status">{{ newOnly ? 'No new pieces are listed.' : 'No pieces are listed yet.' }}</p>
         <div v-else class="matched-shop-grid">
           <article v-for="piece in pieces" :key="piece.id" class="matched-shop-card">
-            <img :src="piece.image" alt="" width="436" height="428" loading="lazy" />
+            <img v-if="piece.image" :src="piece.image" alt="" width="436" height="428" loading="lazy" />
             <div>
               <h3>{{ piece.name }}</h3>
               <p v-if="piece.material || piece.color">{{ [piece.material, piece.color].filter(Boolean).join(' · ') }}</p>
@@ -188,7 +188,7 @@ function addProduct() {
         <article v-if="selected">
           <h2 id="piece-dialog-title">{{ selected.name }}</h2>
           <p v-if="selected.priceMmk !== undefined">{{ amount.format(selected.priceMmk) }} MMK</p>
-          <p class="form-note">Demo listing. Contact the shop to ask about availability.</p>
+          <p class="form-note">Contact the shop to ask about availability.</p>
           <div class="store-dialog-actions">
             <button type="button" class="button button-outline compact-button" @click="pieceDialog?.close()">Close</button>
             <RouterLink class="button compact-button" to="/contact" @click="pieceDialog?.close()">Contact</RouterLink>
@@ -198,11 +198,9 @@ function addProduct() {
       <dialog ref="editDialog" class="store-dialog" aria-labelledby="edit-dialog-title" @cancel.prevent="!busy && editDialog?.close()">
         <form @submit.prevent="save">
           <h2 id="edit-dialog-title">Edit shop page</h2>
-          <p v-if="!apiEnabled" class="form-note">Edits are temporary in this demo.</p>
-          <FormField v-if="!apiEnabled" v-model="description" label="Description" multiline rows="3" maxlength="500" required />
-          <FormField v-model="address" label="Address" maxlength="250" />
-          <FormField v-model="email" label="Email" type="email" :maxlength="apiEnabled ? 100 : 254" />
-          <FormField v-model="phone" label="Phone" type="tel" :maxlength="apiEnabled ? 30 : 40" />
+          <FormField v-model="address" label="Address" :maxlength="limits.address" />
+          <FormField v-model="email" label="Email" type="email" :maxlength="limits.shopEmail" />
+          <FormField v-model="phone" label="Phone" type="tel" :maxlength="limits.phone" />
           <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <div class="store-dialog-actions">
             <button type="button" class="button button-outline compact-button" :disabled="busy" @click="editDialog?.close()">Cancel</button>
@@ -214,10 +212,9 @@ function addProduct() {
         aria-labelledby="product-dialog-title" @cancel.prevent="!posting && productDialog?.close()">
         <form @submit.prevent="addProduct">
           <h2 id="product-dialog-title">Add a product</h2>
-          <FormField v-model="productName" label="Product name" maxlength="120" required />
-          <FormField v-model="productPrice" label="Price in MMK (optional)" inputmode="numeric" pattern="[0-9]+" />
+          <FormField v-model="productName" label="Product name" :maxlength="limits.product" required />
+          <FormField v-model="productPrice" label="Price in MMK (optional)" inputmode="numeric" maxlength="10" pattern="[0-9]+" />
           <PhotoPicker v-model="productPhoto" variant="outfit" label="Upload product photo" placeholder="Product photo" />
-          <p class="form-note">Products are saved for this demo session.</p>
           <p v-if="postError" class="form-error" role="alert">{{ postError }}</p>
           <div class="store-dialog-actions">
             <button type="button" class="button button-outline compact-button" :disabled="posting" @click="productDialog?.close()">Cancel</button>

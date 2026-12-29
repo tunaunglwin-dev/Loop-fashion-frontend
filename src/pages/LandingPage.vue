@@ -1,17 +1,22 @@
 <script setup lang="ts">
-import { useDemoSession } from '../services/demoSession'
+import { useSession } from '../services/session'
+import { useCollection } from '../features/catalog/useCollection'
+import { httpsUrl } from '../validation/rules'
+import { apiRequest } from '../services/apiClient'
 import whiteBoots from '../assets/archive-white-boots.webp'
-import pastelPleats from '../assets/archive-pastel-pleats.webp'
-import redPolo from '../assets/archive-red-polo.webp'
+import portrait from '../assets/hero-print.jpg'
+import orangeSuit from '../assets/hero-orange.jpg'
 import layeredYellow from '../assets/archive-layered-yellow.webp'
 import mintKnit from '../assets/archive-mint-knit.webp'
-import neutralStreetwear from '../assets/archive-neutral-streetwear.webp'
+import oliveLook from '../assets/hero-olive.jpg'
 import cutout from '../assets/pink-outfit.png'
-import relaxedLayers from '../assets/archive-relaxed-layers.webp'
-import burgundyKnit from '../assets/archive-burgundy-knit.webp'
-import monochromeShorts from '../assets/archive-monochrome-shorts.webp'
 
-const { session } = useDemoSession()
+const { session } = useSession()
+interface TrendingLook { id: number; outfitName: string; outfitImage?: string; hashtagName?: string }
+const { items: trending } = useCollection(async signal => {
+  const looks = await apiRequest<TrendingLook[]>('/trending-outfits', { signal })
+  return looks.filter(look => httpsUrl(look.outfitImage)).slice(0, 3)
+})
 </script>
 
 <template>
@@ -21,12 +26,12 @@ const { session } = useDemoSession()
       <div class="hero-collage">
         <img :src="whiteBoots" alt="White boots and a denim mini skirt" width="564" height="846" />
         <div class="hero-collage-stack">
-          <img :src="pastelPleats" alt="Pink top and pastel pleated skirt" width="535" height="950" />
-          <img :src="redPolo" alt="Red polo with relaxed dark trousers" width="564" height="846" />
+          <img :src="portrait" alt="Woman holding a seaside photograph" width="640" height="360" />
+          <img :src="orangeSuit" alt="Bright orange suit" width="197" height="217" />
         </div>
         <img :src="layeredYellow" alt="Yellow top layered over a striped shirt" width="564" height="752" />
         <img :src="mintKnit" alt="Mint knit over a white top with a blue skirt" width="535" height="950" />
-        <img :src="neutralStreetwear" alt="Beige streetwear with a white beanie" width="760" height="950" />
+        <img :src="oliveLook" alt="White sweater and olive trousers" width="205" height="217" />
       </div>
       <p>Loop pairs outfit styling advice with local clothing shops, so you can go from inspiration to finding the right jacket, shirt, or pasoe.</p>
       <RouterLink class="button hero-cta" to="/explore">Explore</RouterLink>
@@ -40,20 +45,13 @@ const { session } = useDemoSession()
       <img :src="cutout" alt="Streetwear look with a pink jacket and beanie" width="288" height="573" />
     </section>
 
-    <section class="trending" aria-labelledby="trending-title">
+
+    <section v-if="trending.length" class="trending" aria-labelledby="trending-title">
       <h2 id="trending-title">Trending Outfit Previews</h2>
       <div class="trending-photos">
-        <RouterLink :to="{ path: '/explore', query: { style: 'casual' } }">
-          <img :src="relaxedLayers" alt="" width="760" height="950" loading="lazy" />
-          <span>Casual</span>
-        </RouterLink>
-        <RouterLink :to="{ path: '/explore', query: { style: 'classic' } }">
-          <img :src="burgundyKnit" alt="" width="535" height="950" loading="lazy" />
-          <span>Classic</span>
-        </RouterLink>
-        <RouterLink :to="{ path: '/explore', query: { style: 'minimalist' } }">
-          <img :src="monochromeShorts" alt="" width="760" height="950" loading="lazy" />
-          <span>Minimalist</span>
+        <RouterLink v-for="look in trending" :key="look.id" :to="{ path: '/explore', query: { style: look.hashtagName } }">
+          <img :src="look.outfitImage" alt="" loading="lazy" />
+          <span>{{ look.outfitName }}</span>
         </RouterLink>
       </div>
     </section>

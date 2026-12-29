@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import { limits } from '../../validation/rules'
+import LoopLoader from "../../components/LoopLoader.vue"
 import { computed, ref } from 'vue'
 import { useCollection } from './useCollection'
 import { services } from '../../services'
 import type { ShopMatch } from '../../services/contracts'
-import { apiEnabled } from '../../services/apiConfig'
 
 const props = defineProps<{ outfitId?: string }>()
 const query = ref('')
-const { items, busy, error, reload } = useCollection<ShopMatch>(async () => {
-  if (props.outfitId) return services.listShopMatches(props.outfitId)
-  return (await services.listShops()).map(shop => ({ shop }))
+const { items, busy, error, reload } = useCollection<ShopMatch>(async signal => {
+  if (props.outfitId) return services.listShopMatches(props.outfitId, signal)
+  return (await services.listShops(signal)).map(shop => ({ shop }))
 })
 const needle = computed(() => query.value.trim().toLowerCase())
 const filtered = computed(() => items.value.filter(({ shop, material, color }) =>
@@ -26,12 +27,12 @@ const filtered = computed(() => items.value.filter(({ shop, material, color }) =
     </RouterLink>
     <label class="catalog-search">
       <span class="sr-only">{{ outfitId ? 'Search matching shops' : 'Search shops' }}</span>
-      <input v-model="query" type="search" placeholder="Search" />
+      <input v-model="query" type="search" :maxlength="limits.search" placeholder="Search" />
     </label>
-    <p v-if="busy" role="status">Loading shops…</p>
+    <LoopLoader v-if="busy" label="Loading shops…" />
     <p v-else-if="error" role="alert">{{ error }} <button class="text-link" type="button" @click="reload">Try again</button></p>
     <div v-else-if="!items.length">
-      <p role="status">{{ outfitId && apiEnabled ? 'Outfit-to-shop matching is not available on the current API.' : outfitId ? 'No shops are listed for this outfit.' : 'No shops are listed yet.' }}</p>
+      <p role="status">{{ outfitId ? 'No shops are listed for this outfit.' : 'No shops are listed yet.' }}</p>
       <RouterLink v-if="outfitId" class="text-link" :to="{ name: 'shop' }">Browse all shops</RouterLink>
     </div>
     <p v-else-if="!filtered.length" role="status">No shops match your search.</p>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { limits } from '../validation/rules'
+import LoopLoader from "../components/LoopLoader.vue"
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AccountPanel from '../components/AccountPanel.vue'
@@ -7,11 +9,10 @@ import PhotoPicker from '../components/PhotoPicker.vue'
 import { useSubmission } from '../features/forms/useSubmission'
 import { services } from '../services'
 import type { ProfileInput } from '../services/contracts'
-import { useDemoSession } from '../services/demoSession'
-import { apiEnabled } from '../services/apiConfig'
+import { useSession } from '../services/session'
 import { ApiError } from '../services/apiClient'
 
-const { setMember } = useDemoSession()
+const { setMember } = useSession()
 const profile = reactive<ProfileInput>({ name: '', bio: '', birthDate: '', gender: '', photo: null })
 const { busy, error, run } = useSubmission()
 const router = useRouter()
@@ -49,10 +50,9 @@ function selectedBirthDate() {
   }
   return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
 }
-const loading = ref(apiEnabled)
+const loading = ref(true)
 const loadError = ref('')
 async function loadProfile() {
-  if (!apiEnabled) return
   loading.value = true
   loadError.value = ''
   try {
@@ -89,14 +89,14 @@ function submit() {
 </script>
 
 <template>
-  <AccountPanel title="Create Profile" variant="wide">
+  <AccountPanel title="Profile Settings" variant="wide">
     <form class="profile-form" @submit.prevent="submit">
-      <p v-if="loading" class="form-note" role="status">Loading your profile…</p>
+      <LoopLoader v-if="loading" label="Loading your profile…" />
       <p v-if="loadError" class="form-error" role="alert">{{ loadError }} <button type="button" class="text-link" @click="loadProfile">Try again</button></p>
       <PhotoPicker v-model="profile.photo" label="upload picture" placeholder="profile image" />
       <div class="profile-fields profile-details-fields">
-        <FormField v-model="profile.name" label="Profile name" name="name" placeholder="Your profile name" :maxlength="apiEnabled ? 50 : 60" required />
-        <FormField v-model="profile.bio" label="Bio" name="bio" placeholder="A little about you" maxlength="250" />
+        <FormField v-model="profile.name" label="Profile name" name="name" placeholder="Your profile name" :maxlength="limits.profileName" required />
+        <FormField v-model="profile.bio" label="Bio" name="bio" placeholder="A little about you" :maxlength="limits.bio" />
         <fieldset class="profile-birthday">
           <legend>Date of birth <span>(optional)</span></legend>
           <div class="birthday-selects">
@@ -123,7 +123,10 @@ function submit() {
         </label>
       </div>
       <p v-if="error" role="alert" class="form-error">{{ error }}</p>
-      <button class="button align-end profile-next" :disabled="busy || loading || !!loadError">{{ busy ? 'Saving profile…' : 'Next' }}</button>
+      <button class="button align-end profile-next" :disabled="busy || loading || !!loadError">
+        <LoopLoader v-if="busy" compact label="Saving…" />
+        <template v-else>Next</template>
+      </button>
     </form>
   </AccountPanel>
 </template>

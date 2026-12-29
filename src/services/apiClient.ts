@@ -1,5 +1,6 @@
 import { apiBaseUrl } from './apiConfig'
-import { getAccessToken } from './authApi'
+import { requestJson } from './activity'
+import { expireSession, getAccessToken } from './authApi'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -7,22 +8,23 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, options: { method?: string; body?: object | FormData; authenticated?: boolean } = {}): Promise<T> {
+export async function apiRequest<T>(path: string, options: { method?: string; body?: object | FormData; authenticated?: boolean; signal?: AbortSignal } = {}): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' })
-  if (options.authenticated) headers.set('Authorization', `Bearer ${await getAccessToken()}`)
+  const token = options.authenticated ? await getAccessToken() : undefined
+  if (token) headers.set('Authorization', `Bearer ${token}`)
   const multipart = options.body instanceof FormData
   if (options.body && !multipart) headers.set('Content-Type', 'application/json')
-  let response: Response
-  try {
-    response = await fetch(`${apiBaseUrl}${path}`, {
-      method: options.method ?? 'GET', headers,
+  const { response, result } = await requestJson(`${apiBaseUrl}${path}`, {
+      method: options.method ?? 'GET', headers, signal: options.signal,
       body: multipart ? options.body as FormData : options.body ? JSON.stringify(options.body) : undefined,
-    })
-  } catch {
-    throw new Error('Could not reach the Loop API. Please try again.')
-  }
-  const result = await response.json().catch(() => null)
+  })
   if (!response.ok) {
+    if (token && response.status === 401) {
+      expireSession(token)
+      throw new ApiError(401, 'Your session expired. Please sign in again.')
+    }
+    if (response.status >= 500) throw new ApiError(response.status, 'Loop is temporarily unavailable. Please try again.')
+    if (response.status === 403) throw new ApiError(403, 'You do not have permission to perform this action.')
     const fieldMessages = result?.fieldErrors && typeof result.fieldErrors === 'object'
       ? Object.values(result.fieldErrors).filter((message): message is string => typeof message === 'string' && message.trim().length > 0)
       : []

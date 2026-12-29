@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import LoopLoader from "../components/LoopLoader.vue"
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AccountPanel from '../components/AccountPanel.vue'
 import { useSubmission } from '../features/forms/useSubmission'
 import { useCollection } from '../features/catalog/useCollection'
 import { services } from '../services'
-import { useDemoSession } from '../services/demoSession'
+import { useSession } from '../services/session'
 
-const { session, setInterests } = useDemoSession()
+const { session, setInterests } = useSession()
 const selected = ref([...session.interests])
 const { items: tags, busy: loading, error: loadError, reload } = useCollection(() => services.listTags())
 const { busy, error, run } = useSubmission()
@@ -39,7 +40,7 @@ function submit() {
 <template>
   <AccountPanel title="Select your favourites" variant="wide">
     <form class="interests-form" @submit.prevent="submit">
-      <p v-if="loading || loadingSelection" role="status">Loading styles…</p>
+      <LoopLoader v-if="loading || loadingSelection" label="Loading styles…" />
       <div v-else-if="selectionError" role="alert">
         <p>{{ selectionError }}</p>
         <button class="text-link" type="button" @click="loadSelection">Try again</button>
@@ -50,10 +51,13 @@ function submit() {
       </div>
       <p v-else-if="!tags.length" class="form-note">No hashtags are available yet. You can continue to Explore.</p>
       <div v-else class="tag-grid" role="group" aria-label="Favourite styles">
-        <button v-for="tag in tags" :key="tag" type="button" class="button button-outline" :aria-pressed="selected.includes(tag)" @click="toggle(tag)">{{ tag }}</button>
+        <button v-for="tag in tags" :key="tag" type="button" class="button button-outline" :disabled="busy" :aria-pressed="selected.includes(tag)" @click="toggle(tag)">{{ tag }}</button>
       </div>
       <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-      <button class="button align-end" :disabled="busy || loading || loadingSelection || !!loadError || !!selectionError">Next</button>
+      <button class="button align-end" :disabled="busy || loading || loadingSelection || !!loadError || !!selectionError">
+        <LoopLoader v-if="busy" compact label="Saving…" />
+        <template v-else>Next</template>
+      </button>
     </form>
   </AccountPanel>
 </template>
