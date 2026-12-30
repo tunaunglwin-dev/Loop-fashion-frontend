@@ -76,7 +76,7 @@ async function leaveAccount() {
 
 <template>
   <header :class="account ? 'account-header' : 'site-header'">
-    <RouterLink class="wordmark" to="/" aria-label="Loop home">LOOP</RouterLink>
+    <RouterLink class="wordmark" to="/explore" aria-label="Loop home">LOOP</RouterLink>
     <nav v-if="!account" class="desktop-nav" aria-label="Main navigation">
       <RouterLink v-for="link in mainLinks" :key="link.label" :to="link.to">{{ link.label }}</RouterLink>
       <details v-if="session.member" ref="accountMenu" class="profile-menu">
@@ -117,7 +117,7 @@ async function leaveAccount() {
       <div class="mobile-drawer-content">
         <div class="drawer-header">
           <h2 id="mobile-navigation-title" class="sr-only">Menu</h2>
-          <RouterLink class="wordmark" to="/" aria-label="Loop home" @click="closeDrawer">LOOP</RouterLink>
+          <RouterLink class="wordmark" to="/explore" aria-label="Loop home" @click="closeDrawer">LOOP</RouterLink>
           <button class="drawer-close" type="button" aria-label="Close menu" autofocus @click="closeDrawer">
             <span aria-hidden="true">×</span>
           </button>

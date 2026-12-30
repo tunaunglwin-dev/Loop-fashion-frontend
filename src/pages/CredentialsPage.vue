@@ -10,6 +10,7 @@ import { services } from '../services'
 import { useSession } from '../services/session'
 
 import { VerificationRequired } from '../services/authApi'
+import { shopQuery } from '../app/router'
 import { hydrateMember } from '../services/contentApi'
 import { signedInHome, isAdmin, isOwner } from '../services/access'
 import { limits } from '../validation/rules'
@@ -27,6 +28,7 @@ const { beginVerification, setMember } = useSession()
 
 function destinationAfterSignIn() {
   const next = route.query.next
+  if (next === 'shop') return { name: 'shop', query: shopQuery(route.query) }
   if (typeof next === 'string' && ['fit-check', 'register-shop', 'interests', 'profile', 'body-metrics'].includes(next)) return { name: next }
 }
 
@@ -60,7 +62,7 @@ function submit() {
       setMember(member)
       const destination = destinationAfterSignIn()
       void hydrateMember(member)
-      await router.replace(isAdmin(member) || isOwner(member) ? signedInHome(member) : destination ?? signedInHome(member))
+      await router.replace(isAdmin(member) ? '/admin' : destination ?? signedInHome(member))
     }
   })
 }
@@ -70,6 +72,7 @@ function submit() {
 <template>
   <AccountPanel :title="portal === 'owner' ? (registration ? 'Create shop owner account' : 'Shop owner sign in') : registration ? 'Create Account' : 'Login Account'">
     <form class="account-fields credentials-form" :class="{ 'credentials-form--sign-in': !registration }" @submit.prevent="submit">
+      <p v-if="!registration && route.query.next === 'shop'" class="form-note">Sign in to browse shops.</p>
       <FormField :disabled="busy" v-if="registration" v-model="username" label="username" name="username" autocomplete="username" minlength="3" :maxlength="limits.username" required />
       <FormField :disabled="busy" v-model="email" label="email" name="email" type="email" autocomplete="email" :maxlength="limits.email" required />
       <FormField :disabled="busy" v-model="password" label="password" name="password" type="password" :autocomplete="registration ? 'new-password' : 'current-password'" :minlength="registration ? 8 : undefined" :maxlength="registration ? limits.password : limits.loginPassword" required />

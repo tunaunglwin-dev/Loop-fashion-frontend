@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import cover from '../assets/hero-blue.jpg'
-const email = import.meta.env.VITE_CONTACT_EMAIL?.trim()
+const email = import.meta.env.VITE_CONTACT_EMAIL?.trim() || 'loop.hub@gmail.com'
 </script>
 
 <template>
@@ -8,9 +8,10 @@ const email = import.meta.env.VITE_CONTACT_EMAIL?.trim()
     <img :src="cover" alt="" />
     <div class="details">
       <h1 id="contact-title">Contact Loop</h1>
-      <div v-if="email">
+      <div>
         <h2>Talk to the team</h2>
         <a :href="'mailto:' + email">{{ email }} ↗</a>
+        <a href="tel:+959980821444">09980821444 ↗</a>
       </div>
       <div>
         <h2>Ask a shop</h2>
@@ -30,6 +31,8 @@ h1 { font-size:clamp(28px, 4vw, 42px); letter-spacing:-.04em }
 h2 { font-size:18px; margin-bottom:8px }
 p { color:#555; line-height:1.6; margin-bottom:22px }
 a { color:inherit }
+.details a:not(.button) { display:flex; align-items:center; min-height:44px; width:fit-content; text-underline-offset:4px; text-decoration-color:#aaa }
+.details a:hover { text-decoration-color:currentColor }
 .button { background:#101010; color:white; gap:18px; text-decoration:none; padding-inline:22px }
 @media(max-width:600px) {
   .reach { grid-template-columns:100% }

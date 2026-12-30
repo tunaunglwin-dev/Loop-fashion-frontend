@@ -1,6 +1,15 @@
 import { isAdmin, signedInHome } from '../services/access'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type LocationQuery } from 'vue-router'
 import { useSession } from '../services/session'
+
+export function shopQuery(query: LocationQuery) {
+  const result: Record<string, string> = {}
+  for (const key of ['shop', 'outfit']) {
+    const id = query[key]
+    if (typeof id === 'string' && /^\d{1,19}$/.test(id)) result[key] = id
+  }
+  return result
+}
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,7 +23,7 @@ export const router = createRouter({
     }] : []),
     { path: '/', component: () => import('../pages/LandingPage.vue'), meta: { title: 'Fashion close to home' } },
     { path: '/explore', component: () => import('../pages/ExplorePage.vue'), meta: { title: 'Explore' } },
-    { path: '/shop', name: 'shop', component: () => import('../pages/ShopPage.vue'), meta: { title: 'Shop' } },
+    { path: '/shop', name: 'shop', component: () => import('../pages/ShopPage.vue'), meta: { title: 'Shop', requiresMember: true } },
     { path: '/contact', component: () => import('../pages/ContactPage.vue'), meta: { title: 'Contact' } },
     { path: '/fit-check', name: 'fit-check', component: () => import('../pages/FitCheckPage.vue'), meta: { title: 'Fit Check', requiresMember: true } },
     { path: '/sign-in', name: 'sign-in', component: () => import('../pages/CredentialsPage.vue'), props: { registration: false }, meta: { title: 'Sign in' } },
@@ -34,10 +43,11 @@ export const router = createRouter({
 
 router.beforeEach(to => {
   const { session } = useSession()
+  if (to.path === '/' && session.member) return isAdmin(session.member) ? '/admin' : '/explore'
   if (to.name === 'admin' && !isAdmin(session.member)) return session.member ? '/explore' : '/sign-in'
   if (to.name === 'register-shop' && !session.member) return '/shop/sign-in'
   if (session.member && ['sign-in', 'sign-up', 'verify', 'owner-login', 'owner-register'].includes(String(to.name))) return signedInHome(session.member)
   if (to.meta.requiresMember && !session.member) {
-    return { name: 'sign-in', query: { next: String(to.name) } }
+    return { name: 'sign-in', query: { next: String(to.name), ...(to.name === 'shop' ? shopQuery(to.query) : {}) } }
   }
 })

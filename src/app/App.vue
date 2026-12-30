@@ -2,7 +2,6 @@
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import LoopLoader from '../components/LoopLoader.vue'
-import { pendingRequests } from '../services/activity'
 import SiteHeader from '../components/SiteHeader.vue'
 import SiteFooter from '../components/SiteFooter.vue'
 import { useSession } from '../services/session'
@@ -17,7 +16,7 @@ function leaveStudio() {
   void services.signOut().catch(() => console.warn('Session revocation failed'))
   useSession().signOut()
   leavingStudio = false
-  void router.replace('/')
+  void router.replace('/explore')
 }
 const { session } = useSession()
 const content = ref<HTMLElement>()
@@ -29,7 +28,7 @@ const stopStart = router.beforeEach((to, from) => {
   if (to.path === from.path) return
   window.clearTimeout(hideTimer)
   destination = to.fullPath
-  hideTimer = window.setTimeout(() => { navigating.value = true }, 140)
+  hideTimer = window.setTimeout(() => { navigating.value = true }, 350)
 })
 function finishNavigation(to: { fullPath: string }) {
   if (to.fullPath !== destination) return
@@ -86,7 +85,7 @@ watch(() => route.path, async () => {
   <footer v-if="admin" class="studio-foot"><strong>LOOP</strong> Content studio <span>© {{ new Date().getFullYear() }}</span></footer>
   <SiteFooter v-else />
   </div>
-  <LoopLoader v-if="navigating || pendingRequests" class="activity" compact label="Loading…" />
+  <LoopLoader v-if="navigating" class="activity" compact label="Loading…" />
 </template>
 
 <style scoped>
